@@ -1,0 +1,2427 @@
+<!DOCTYPE html>
+<html lang="ja" class="white">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FOOD TOURNAMENT 256</title>
+  <meta name="theme-color" content="#F97316" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FOOD 256" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%231F6E4A'/%3E%3Ctext x='64' y='78' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='44' fill='%23ffffff'%3E256%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%231F6E4A'/%3E%3Ctext x='64' y='78' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='44' fill='%23ffffff'%3E256%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@300;400;500;700;900&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #EBF2EC;
+      --surface: #FFFFFF;
+      --surface-sub: #F4F8F5;
+      --ink: #12291E;
+      --muted: #516B5D;
+      --border: #C9DCCE;
+      --accent: #1F6E4A;
+      --accent-hover: #165236;
+      --danger: #165236;
+      --danger-hover: #0F3B26;
+      --hero-gradient: linear-gradient(135deg, #0E1813 0%, #163325 60%, #1F6E4A 100%);
+    }
+    html.dark {
+      --bg: #0E1512;
+      --surface: #16201B;
+      --surface-sub: #1E2B24;
+      --ink: #ECF4EF;
+      --muted: #93AB9E;
+      --border: #2B3D33;
+      --accent: #38A169;
+      --accent-hover: #2F855A;
+      --danger: #2F855A;
+      --danger-hover: #276749;
+      --hero-gradient: linear-gradient(135deg, #0A100D 0%, #11241B 60%, #1A4D34 100%);
+    }
+    html.white {
+      --bg: #FFFBF5;
+      --surface: #FFFFFF;
+      --surface-sub: #FFF5EB;
+      --ink: #1E293B;
+      --muted: #64748B;
+      --border: #FED7AA;
+      --accent: #F97316;
+      --accent-hover: #EA580C;
+      --danger: #E11D48;
+      --danger-hover: #BE123C;
+      --hero-gradient: linear-gradient(135deg, #9A3412 0%, #C2410C 55%, #F97316 100%);
+    }
+    body {
+      font-family: 'Noto Sans JP', 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .t-surface { background-color: var(--surface); border-color: var(--border); }
+    .t-sub { background-color: var(--surface-sub); border-color: var(--border); }
+    .t-muted { color: var(--muted); }
+    .t-border { border-color: var(--border); }
+    .t-accent-bg { background-color: var(--accent); color: #FFFFFF; }
+    .t-accent-bg:hover { background-color: var(--accent-hover); }
+    .t-accent-text { color: var(--accent); }
+    .t-danger-bg { background-color: var(--danger); color: #FFFFFF; }
+    .t-danger-bg:hover { background-color: var(--danger-hover); }
+    .t-danger-text { color: var(--danger); }
+
+    .font-display {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      letter-spacing: -0.03em;
+    }
+    .choice-card {
+      background-color: var(--surface);
+      border-color: var(--border);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .choice-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 12px 28px -12px rgba(18, 41, 30, 0.18);
+    }
+    .choice-card:active {
+      transform: scale(0.985);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.22s ease forwards; }
+    @keyframes stageZoom {
+      0% { opacity: 0; transform: scale(0.94); }
+      15% { opacity: 1; transform: scale(1); }
+      85% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.03); }
+    }
+    .stage-anim { animation: stageZoom 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Minimal Centered Header + Theme Toggle -->
+  <header class="sticky top-0 z-30 backdrop-blur border-b t-border" style="background-color: color-mix(in srgb, var(--bg) 90%, transparent);">
+    <div class="max-w-4xl mx-auto px-4 py-3 relative flex items-center justify-center">
+      <button id="nav-home-btn" class="font-display font-bold text-base sm:text-xl tracking-tight hover:opacity-75 transition-opacity">
+        FOOD TOURNAMENT 256
+      </button>
+      <button id="theme-toggle-btn" class="absolute right-3 sm:right-4 px-3 py-1.5 rounded-full border t-surface text-[11px] font-display font-bold tracking-wider hover:opacity-80 transition-opacity">
+        DARK
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full text-white text-xs font-bold shadow-lg" style="background-color: var(--ink); color: var(--bg);"></div>
+
+  <!-- Round Transition Overlay -->
+  <div id="round-overlay" class="fixed inset-0 z-40 hidden flex items-center justify-center p-6 cursor-pointer" style="background-color: var(--ink); color: var(--bg);">
+    <div id="round-overlay-inner" class="text-center space-y-2 max-w-md">
+      <div id="overlay-kicker" class="text-xs font-display uppercase tracking-[0.25em]" style="color: var(--accent);">NEXT STAGE</div>
+      <div id="overlay-title" class="font-display text-4xl sm:text-6xl font-bold tracking-tight">BEST 128</div>
+      <div id="overlay-sub" class="text-sm opacity-75"></div>
+      <div class="pt-4 text-[11px] opacity-50 tracking-wider font-display">TAP TO CONTINUE</div>
+    </div>
+  </div>
+
+
+
+  <!-- Main -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-8">
+    <!-- START VIEW -->
+    <section id="view-start" class="animate-fade space-y-6">
+      <!-- Editorial Hero (Directly on background, centered, thin title) -->
+      <div class="pt-4 pb-6 sm:pt-6 sm:pb-8 border-b t-border text-center">
+        <div class="mb-3.5">
+          <span class="text-[11px] font-display uppercase tracking-[0.24em] t-accent-text font-bold">256 ITEMS / TOURNAMENT &amp; DIAGNOSIS</span>
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-light tracking-[0.06em] leading-[1.22] mb-4">
+          <span class="block">好きな食べ物</span>
+          <span class="block">トーナメント</span>
+          <span class="block font-display font-light text-5xl sm:text-7xl tracking-[0.18em] mt-1 t-accent-text">256</span>
+        </h1>
+        <p class="text-sm sm:text-base t-muted leading-relaxed max-w-2xl mx-auto">
+          256品目の2択バトルで、あなたの「一番好きな食べ物」と「味覚タイプ」を診断。
+        </p>
+      </div>
+
+      <!-- Resume Banner -->
+      <div id="resume-banner" class="hidden t-surface border-l-4 border rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="border-left-color: var(--accent);">
+        <div>
+          <p class="font-bold text-sm sm:text-base">前回のトーナメントが途中保存されています</p>
+          <p id="resume-info" class="text-xs sm:text-sm t-muted mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="resume-btn" class="px-5 py-3 rounded-xl t-accent-bg font-bold text-sm transition-colors">
+            続きから再開
+          </button>
+          <button id="discard-save-btn" class="px-4 py-3 rounded-xl border t-border t-sub font-bold text-xs sm:text-sm transition-opacity hover:opacity-80">
+            破棄
+          </button>
+        </div>
+      </div>
+
+      <!-- Settings & Start Panel -->
+      <div class="t-surface border rounded-2xl p-5 sm:p-7 space-y-6">
+        <!-- Format (Mixed vs Block) -->
+        <div class="space-y-2.5">
+          <div class="flex items-baseline justify-between">
+            <h2 class="text-sm sm:text-base font-bold">1. トーナメント方式</h2>
+            <span class="text-xs t-muted">形式を選択</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button data-format="mixed" class="format-card text-left p-4 rounded-xl border-2 t-sub transition-all" style="border-color: var(--accent);">
+              <div class="font-bold text-sm sm:text-base">混合トーナメント（通常）</div>
+              <div class="text-xs t-muted mt-1">最初から全ジャンル入り乱れて戦う王道形式</div>
+            </button>
+            <button data-format="block" class="format-card text-left p-4 rounded-xl border t-border transition-all">
+<div class="font-bold text-sm sm:text-base">ブロック予選 → 異種格闘技戦</div>
+              <div class="text-xs t-muted mt-1">各ジャンルのNo.1＆No.2を決めてからBEST 16で頂上決戦</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scale -->
+        <div class="space-y-2.5">
+          <div class="flex items-baseline justify-between">
+            <h2 class="text-sm sm:text-base font-bold">2. トーナメント規模</h2>
+            <span class="text-xs t-muted">全8ジャンル均等選出</span>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5" id="mode-grid">
+            <button data-size="256" class="mode-card text-left p-4 rounded-xl border-2 t-sub transition-all" style="border-color: var(--accent);">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-display font-bold text-xl">256</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded t-accent-bg">FULL</span>
+              </div>
+              <div class="text-xs font-bold">255試合</div>
+              <div class="text-[11px] t-muted mt-0.5">各32品・完全版</div>
+            </button>
+            <button data-size="128" class="mode-card text-left p-4 rounded-xl border t-border transition-all">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-display font-bold text-xl">128</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded t-sub">HARD</span>
+              </div>
+              <div class="text-xs font-bold">127試合</div>
+              <div class="text-[11px] t-muted mt-0.5">各16品・約4分</div>
+            </button>
+            <button data-size="64" class="mode-card text-left p-4 rounded-xl border t-border transition-all">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-display font-bold text-xl">64</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded t-sub">STD</span>
+              </div>
+              <div class="text-xs font-bold">63試合</div>
+              <div class="text-[11px] t-muted mt-0.5">各8品・約2分</div>
+            </button>
+            <button data-size="32" class="mode-card text-left p-4 rounded-xl border t-border transition-all">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-display font-bold text-xl">32</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded t-sub">QUICK</span>
+              </div>
+              <div class="text-xs font-bold">31試合</div>
+              <div class="text-[11px] t-muted mt-0.5">各4品・約1分</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Timer & Seed Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t t-border">
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border t-border t-sub">
+            <div>
+              <div class="text-xs sm:text-sm font-bold">3.5秒カウントダウン</div>
+              <div class="text-[11px] t-muted">時間切れでベストバウト/泥仕合を選択</div>
+            </div>
+            <button id="timer-toggle-btn" class="px-4 py-2 rounded-lg t-accent-bg font-display font-bold text-xs tracking-wider transition-colors">
+              ON
+            </button>
+          </div>
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border t-border t-sub">
+            <div>
+              <div class="text-xs sm:text-sm font-bold">推しシード枠（最大4品）</div>
+              <div class="text-[11px] t-muted">必ず出場させたい一品を指定</div>
+            </div>
+            <button id="open-seed-modal-btn" class="px-4 py-2 rounded-lg border t-border t-surface font-bold text-xs sm:text-sm hover:opacity-80 transition-opacity">
+              選ぶ (<span id="seed-count">0</span>/4)
+            </button>
+          </div>
+        </div>
+        <div id="selected-seeds-preview" class="flex flex-wrap gap-1.5 empty:hidden"></div>
+
+        <button id="start-tournament-btn" class="w-full py-4 sm:py-5 rounded-xl t-accent-bg font-bold text-base sm:text-lg tracking-wide shadow-md transition-colors">
+          トーナメントを開始する
+        </button>
+      </div>
+
+      <!-- History Panel -->
+      <div class="t-surface border rounded-2xl p-5 sm:p-6 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">履歴を見る</h2>
+          </div>
+          <button id="open-ranking-home-btn" class="whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-lg border t-border text-xs font-bold t-accent-text hover:opacity-80">TOP 20</button>
+        </div>
+        <div id="history-list" class="space-y-2"></div>
+      </div>
+
+      <!-- 16 Archetypes Reference Chart (タイプ早見表) -->
+      <div class="t-surface border rounded-2xl p-5 sm:p-6 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold whitespace-nowrap">全16タイプ早見表</h2>
+            <p class="text-[11px] t-muted">診断結果で判定される16種類のグルメタイプ一覧</p>
+          </div>
+          <button id="toggle-archetype-index-btn" class="whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-lg border t-border text-xs font-bold t-accent-text hover:opacity-80">表示</button>
+        </div>
+        <div id="start-archetype-wrap" class="hidden pt-3 border-t t-border">
+          <div id="start-archetype-index" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Compact Category Index -->
+      <div class="t-surface border rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider t-muted">収録カテゴリ（各32品目・計256品目）</h2>
+          <button id="toggle-index-btn" class="whitespace-nowrap shrink-0 px-3 py-1.5 rounded-lg border t-border text-xs font-bold t-accent-text hover:opacity-80">一覧</button>
+        </div>
+        <div id="start-category-pills" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+        <div id="inline-catalog-wrap" class="hidden pt-3 border-t t-border space-y-3">
+          <input id="catalog-search" type="search" placeholder="256品目から検索..." class="w-full px-3.5 py-2.5 rounded-lg border t-border t-surface text-xs focus:outline-none" />
+          <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARENA VIEW -->
+    <section id="view-arena" class="hidden animate-fade space-y-3 sm:space-y-4">
+      <!-- Round, Match & 4s Timer Header -->
+      <div class="t-surface border rounded-2xl px-4 py-3 sm:p-5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-baseline gap-2.5 flex-wrap">
+            <span id="round-badge" class="font-display text-xl sm:text-3xl font-bold leading-none">BEST 256</span>
+            <span id="match-counter" class="font-display text-sm sm:text-lg font-bold t-accent-text leading-none">MATCH 1</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="undo-btn" disabled class="whitespace-nowrap shrink-0 px-4 py-2 rounded-lg border t-border t-sub text-xs sm:text-sm font-bold disabled:opacity-30 disabled:cursor-not-allowed">
+              戻る
+            </button>
+            <button id="quit-btn" class="whitespace-nowrap shrink-0 px-4 py-2 rounded-lg border t-border t-sub text-xs sm:text-sm font-bold t-danger-text">
+              中断
+            </button>
+          </div>
+        </div>
+
+        <!-- Overall Progress -->
+        <div class="w-full h-1.5 rounded-full overflow-hidden t-sub">
+          <div id="progress-bar" class="h-full transition-all duration-200" style="width: 0%; background-color: var(--accent);"></div>
+        </div>
+      </div>
+
+      <!-- Pop Minimal Time-Up Indicator -->
+      <div id="timeout-banner" class="hidden flex items-center justify-center">
+        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full t-danger-bg font-display text-xs font-bold tracking-wider shadow-sm">
+          TIME UP — そのまま選択 or 理由を選んで次へ
+        </span>
+      </div>
+
+      <!-- VS Cards with Overlapping Large Circular 4.5s Countdown -->
+      <div class="relative grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 items-stretch">
+        <!-- Left / Top Card (Uniform Fixed Height) -->
+        <div class="choice-card relative border-2 rounded-2xl flex flex-col justify-between overflow-hidden min-h-[208px] sm:min-h-[264px] h-full">
+          <button id="choice-left" class="w-full text-left p-5 pb-10 sm:p-7 md:pr-14 flex-1 flex flex-col justify-between hover:opacity-90 transition-opacity">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span id="left-category" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded t-sub t-muted"></span>
+                <span class="hidden sm:inline text-[10px] font-display t-muted">KEY ←</span>
+              </div>
+              <h3 id="left-name" class="text-xl sm:text-2xl font-black leading-tight mb-2"></h3>
+              <p id="left-desc" class="text-xs sm:text-sm t-muted leading-snug line-clamp-2 min-h-[2.4em]"></p>
+            </div>
+            <div id="left-tags" class="flex flex-wrap gap-1 mt-2"></div>
+          </button>
+          <div id="left-reason-btns" class="hidden border-t t-border px-3 py-2.5 pb-6 md:pb-2.5 t-sub flex justify-between md:justify-end gap-2">
+            <button id="meh-left-btn" class="px-4 py-2 rounded-full border t-border t-surface text-xs font-bold t-muted hover:opacity-80 shadow-sm transition-opacity">
+              泥仕合
+            </button>
+            <button id="close-left-btn" class="px-4 py-2 rounded-full t-danger-bg text-xs font-bold shadow-sm transition-colors">
+              BEST BOUT
+            </button>
+          </div>
+        </div>
+
+        <!-- Overlapping Large Circular Countdown Timer -->
+        <div id="timer-circle-wrap" class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center">
+          <div id="timer-circle-bg" class="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center rounded-full t-surface border-2 t-border shadow-xl transition-colors">
+            <svg class="w-full h-full -rotate-90 p-1" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="34" fill="none" stroke="var(--border)" stroke-width="5" />
+              <circle id="timer-ring" cx="40" cy="40" r="34" fill="none" stroke="var(--danger)" stroke-width="5" stroke-linecap="round" stroke-dasharray="213.63" stroke-dashoffset="0" />
+            </svg>
+            <span id="timer-text" class="absolute font-display text-xl sm:text-2xl font-bold tracking-tight">3.5</span>
+          </div>
+        </div>
+
+        <!-- Right / Bottom Card (Uniform Fixed Height) -->
+        <div class="choice-card relative border-2 rounded-2xl flex flex-col justify-between overflow-hidden min-h-[208px] sm:min-h-[264px] h-full">
+          <button id="choice-right" class="w-full text-left p-5 pt-10 sm:p-7 md:pl-14 flex-1 flex flex-col justify-between hover:opacity-90 transition-opacity">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span id="right-category" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded t-sub t-muted"></span>
+                <span class="hidden sm:inline text-[10px] font-display t-muted">KEY →</span>
+              </div>
+              <h3 id="right-name" class="text-xl sm:text-2xl font-black leading-tight mb-2"></h3>
+              <p id="right-desc" class="text-xs sm:text-sm t-muted leading-snug line-clamp-2 min-h-[2.4em]"></p>
+            </div>
+            <div id="right-tags" class="flex flex-wrap gap-1 mt-2"></div>
+          </button>
+          <div id="right-reason-btns" class="hidden border-t t-border px-3 py-2.5 t-sub flex justify-between md:justify-end gap-2">
+            <button id="meh-right-btn" class="px-4 py-2 rounded-full border t-border t-surface text-xs font-bold t-muted hover:opacity-80 shadow-sm transition-opacity">
+              泥仕合
+            </button>
+            <button id="close-right-btn" class="px-4 py-2 rounded-full t-danger-bg text-xs font-bold shadow-sm transition-colors">
+              BEST BOUT
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT VIEW -->
+    <section id="view-result" class="hidden animate-fade space-y-6">
+      <!-- Champion & Archetype Speech Bubble Hero (No Image, Speech Bubble Kept) -->
+      <div class="rounded-2xl p-5 sm:p-8 text-white shadow-lg space-y-6" style="background: var(--hero-gradient);">
+        <!-- Speech Bubble -->
+        <div class="relative bg-white text-[#1E293B] rounded-2xl px-4 py-4 sm:px-6 sm:py-5 shadow-xl">
+          <div class="absolute left-7 -bottom-[11px] w-0 h-0 border-l-[9px] border-l-transparent border-r-[9px] border-r-transparent border-t-[12px] border-t-white"></div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="text-[10px] font-display uppercase tracking-[0.2em] font-bold leading-none" style="color: var(--accent);">YOUR GOURMET ARCHETYPE</div>
+            <span id="result-archetype-code" class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full border shrink-0 font-display text-sm sm:text-base font-light tracking-[0.12em] leading-none" style="border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, white);"></span>
+          </div>
+          <div id="result-archetype-title" class="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight mb-1.5 text-[#1E293B]"></div>
+          <p id="result-archetype-desc" class="text-xs sm:text-sm text-[#475569] leading-relaxed"></p>
+        </div>
+
+        <!-- Champion Readout -->
+        <div class="pt-1 pl-1">
+          <div id="result-meta-badge" class="text-[11px] font-display uppercase tracking-[0.22em] opacity-75 mb-1">CHAMPION / #1 FAVORITE</div>
+          <h2 id="result-champ-name" class="text-2xl sm:text-4xl font-black tracking-tight mb-1"></h2>
+          <p id="result-champ-desc" class="text-xs sm:text-sm opacity-85"></p>
+        </div>
+      </div>
+
+      <!-- Compatibility Diagnosis (相性診断) -->
+      <div class="t-surface border rounded-2xl p-5 sm:p-6 space-y-3">
+        <div class="border-b t-border pb-2.5 flex items-baseline justify-between">
+          <h3 class="text-sm sm:text-base font-bold">グルメ相性診断</h3>
+          <span class="text-[10px] font-display uppercase tracking-widest t-muted">COMPATIBILITY</span>
+        </div>
+        <div id="result-compatibility" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+
+      <!-- Long-form Detailed Analysis Report -->
+      <div class="t-surface border rounded-2xl p-6 sm:p-8 space-y-4">
+        <div class="border-b t-border pb-3 flex items-baseline justify-between">
+          <h3 class="text-base sm:text-lg font-black whitespace-nowrap">分析レポート</h3>
+          <span class="text-[11px] font-display uppercase tracking-widest t-muted">IN-DEPTH ANALYSIS</span>
+        </div>
+        <div id="result-long-report" class="space-y-4 text-sm sm:text-[15px] leading-relaxed"></div>
+      </div>
+
+      <!-- Reaction Speed & Decision Analysis -->
+      <div class="t-surface border rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="border-b t-border pb-2.5 flex items-baseline justify-between">
+          <h3 class="text-sm sm:text-base font-bold">決断スピード＆迷い分析</h3>
+          <span class="text-[10px] font-display uppercase tracking-widest t-muted">REACTION TIME</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="result-speed-stats"></div>
+      </div>
+
+      <!-- Hidden Recommendations -->
+      <div class="t-surface border rounded-2xl p-5 sm:p-6 space-y-3">
+        <h3 class="text-sm font-bold">データから導いた「隠れ推し候補」3選</h3>
+        <p class="text-xs t-muted">途中で惜しくも敗退したものの、あなたの味覚スコアと極めて相性が高いメニューです</p>
+        <div id="result-recommendations" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Top 4 -->
+      <div class="t-surface border rounded-2xl p-5 sm:p-6">
+        <h3 class="text-sm font-bold uppercase tracking-wider t-muted mb-3">ベスト4（準決勝進出）</h3>
+        <div id="result-top4" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- Block Champions (Shown in Block Mode) -->
+      <div id="result-block-wrap" class="hidden t-surface border rounded-2xl p-5 sm:p-6 space-y-3">
+        <h3 class="text-sm font-bold">各ジャンル代表（ブロックNo.1 ＆ No.2）</h3>
+        <div id="result-block-reps" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs"></div>
+      </div>
+
+      <!-- Charts + Flavor Direction -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="t-surface border rounded-2xl p-5 sm:p-6">
+          <h3 class="text-sm font-bold mb-1">味覚・スタイル6軸バランス</h3>
+          <p class="text-xs t-muted mb-4">全試合の勝敗・僅差・消極的ログから算出</p>
+          <div class="relative h-72">
+            <canvas id="radar-chart"></canvas>
+          </div>
+        </div>
+        <div class="t-surface border rounded-2xl p-5 sm:p-6">
+          <h3 class="text-sm font-bold mb-1">好きな味の方向性ランキング</h3>
+          <p class="text-xs t-muted mb-4">どの味付け・風味の系統を好んで選んでいるか</p>
+          <div id="flavor-dir-bars" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Category Win Rate -->
+      <div class="t-surface border rounded-2xl p-5 sm:p-6">
+        <h3 class="text-sm font-bold mb-1">ジャンル別 勝率</h3>
+        <p class="text-xs t-muted mb-4">カテゴリごとの勝ち上がり率</p>
+        <div class="relative h-72">
+          <canvas id="bar-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Best Bouts & Champion's Path -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="t-surface border rounded-2xl p-5 sm:p-6">
+          <h3 class="text-sm font-bold mb-3">僅差のベストバウト履歴</h3>
+          <div id="result-best-bouts" class="space-y-2 text-xs t-muted"></div>
+        </div>
+        <div class="t-surface border rounded-2xl p-5 sm:p-6">
+          <h3 class="text-sm font-bold mb-3">優勝までの軌跡</h3>
+          <div id="result-path" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button id="open-ranking-result-btn" class="flex-1 py-4 px-6 rounded-xl border-2 t-border t-surface font-bold text-sm sm:text-base t-accent-text hover:opacity-85 transition-opacity">
+          TOP 20ランキングを見る
+        </button>
+        <button id="copy-result-btn" class="flex-1 py-4 px-6 rounded-xl t-accent-bg font-bold text-sm sm:text-base transition-colors">
+          診断結果をテキストコピー
+        </button>
+        <button id="retry-btn" class="flex-1 py-4 px-6 rounded-xl border-2 t-border t-surface font-bold text-sm sm:text-base hover:opacity-80 transition-opacity">
+          トップへ戻る
+        </button>
+      </div>
+    </section>
+
+    <!-- TOP 20 RANKING VIEW -->
+    <section id="view-ranking" class="hidden animate-fade space-y-6">
+      <div class="rounded-2xl p-5 sm:p-8 text-white shadow-lg" style="background: var(--hero-gradient);">
+        <div class="text-[10px] font-display uppercase tracking-[0.22em] opacity-80 mb-1">CUMULATIVE RANKING</div>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-1.5">TOP 20 RANKING</h2>
+        <p id="ranking-summary" class="text-xs sm:text-sm opacity-85">これまでの診断履歴から算出した、あなた専用の好きな食べ物ランキング</p>
+      </div>
+
+      <div class="t-surface border rounded-2xl p-4 sm:p-6 space-y-3">
+        <div class="border-b t-border pb-2.5 flex items-baseline justify-between">
+          <h3 class="text-sm sm:text-base font-bold">総合トップ20</h3>
+          <span class="text-[10px] font-display uppercase tracking-widest t-muted">POINTS / WIN RATE</span>
+        </div>
+        <div id="ranking-list" class="space-y-2"></div>
+        <p class="text-[11px] t-muted pt-2 border-t t-border leading-relaxed">
+          算出ルール：1勝ごとに +1pt（BEST BOUT勝利はさらに +0.5pt）／準優勝 +3pt／優勝 +8pt
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button id="copy-ranking-btn" class="flex-1 py-4 px-6 rounded-xl t-accent-bg font-bold text-sm sm:text-base transition-colors">
+          ランキングをコピー
+        </button>
+        <button id="ranking-back-btn" class="flex-1 py-4 px-6 rounded-xl border-2 t-border t-surface font-bold text-sm sm:text-base hover:opacity-80 transition-opacity">
+          トップへ戻る
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Seed Modal -->
+  <div id="seed-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="t-surface border rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b t-border flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm">推しシード枠を選ぶ（最大4品）</h3>
+          <p class="text-xs t-muted">選んだ食べ物は必ずトーナメントに出場します</p>
+        </div>
+        <button id="close-seed-modal-btn" class="px-3 py-1.5 rounded-lg border t-border font-bold text-xs">✕</button>
+      </div>
+      <div class="p-3 border-b t-border">
+        <input id="seed-search" type="search" placeholder="検索（例：焼き鳥、うなぎ、ラーメン）" class="w-full px-3.5 py-2.5 rounded-lg border t-border t-surface text-xs focus:outline-none" />
+      </div>
+      <div id="seed-list" class="flex-1 overflow-y-auto p-3 grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      <div class="p-4 border-t t-border flex items-center justify-between t-sub">
+        <button id="clear-seeds-btn" class="text-xs font-bold t-danger-text">選択をクリア</button>
+        <button id="confirm-seeds-btn" class="px-6 py-2.5 rounded-xl t-accent-bg font-bold text-sm">決定</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. DATABASE: 8 CATEGORIES x 32 ITEMS = 256 ITEMS
+    // =========================================================
+    const CATEGORIES = [
+      { id: 'washoku', name: '和食・ごはん系' },
+      { id: 'noodles', name: 'ラーメン・麺類' },
+      { id: 'meat', name: '肉・グリル・揚げ物' },
+      { id: 'western', name: '洋食・パン・粉もの' },
+      { id: 'asian', name: '中華・エスニック' },
+      { id: 'izakaya', name: 'おつまみ・居酒屋' },
+      { id: 'sweets', name: 'スイーツ・洋菓子' },
+      { id: 'snack', name: '和菓子・果物・間食' }
+    ];
+
+    const FLAVOR_DIRS = {
+      soy_dashi: '醤油・和出汁・旨味系',
+      salt_light: '塩・さっぱり・素材系',
+      rich_fat: '濃厚・脂・こってり系',
+      sweet_savory: '甘辛・ソース・照り焼き系',
+      cheese_cream: 'チーズ・バター・クリーミー系',
+      spice_hot: 'スパイス・旨辛・ニンニク系',
+      sweet_dessert: '甘味・スイーツ・フルーティー系'
+    };
+
+    const RAW_FOODS = [
+      // 1. 和食・ごはん系 (32)
+      ['本マグロの寿司', 'washoku', '赤身や中トロの旨味とシャリの調和を楽しむ王道の一貫', ['soy_dashi', 'salt_light'], ['王道', '海鮮', 'ご褒美'], [35, 85, 10, 20, 60, 92]],
+      ['サーモンの寿司', 'washoku', '脂ののったとろける口当たりで不動の人気を誇るネタ', ['soy_dashi', 'rich_fat'], ['とろける', '海鮮', '定番'], [60, 65, 15, 15, 60, 75]],
+      ['いくら丼', 'washoku', 'プチプチ弾ける濃厚な旨味が白米いっぱいに広がる贅沢丼', ['soy_dashi'], ['贅沢', '海鮮', 'プチプチ'], [65, 60, 10, 5, 70, 95]],
+      ['海鮮丼', 'washoku', '旬の刺身を贅沢に盛り合わせた海の幸のオールスター丼', ['soy_dashi', 'salt_light'], ['豪華', '海鮮', 'さっぱり'], [40, 80, 10, 15, 75, 85]],
+      ['うな重', 'washoku', '香ばしく焼き上げた鰻に甘辛い秘伝タレが絡む極上のスタミナ食', ['sweet_savory'], ['スタミナ', '高級', '甘辛'], [85, 30, 45, 25, 90, 98]],
+      ['天丼', 'washoku', 'サクッと揚げた海老や野菜に甘辛い丼つゆが染みた一杯', ['sweet_savory', 'rich_fat'], ['サクサク', '甘辛タレ', 'ガッツリ'], [80, 25, 35, 5, 85, 65]],
+      ['カツ丼', 'washoku', '揚げたてトンカツを甘辛い割下とふわとろ卵でとじた定番丼', ['sweet_savory', 'rich_fat'], ['ボリューム', '甘辛', '定番'], [85, 20, 35, 5, 95, 55]],
+      ['親子丼', 'washoku', '柔らかな鶏肉と出汁の効いた半熟卵が絡み合う優しい味わい', ['soy_dashi', 'sweet_savory'], ['とろとろ', '出汁', '家庭的'], [55, 60, 30, 5, 80, 45]],
+      ['牛丼', 'washoku', '甘辛く煮込んだ牛肉と玉ねぎがご飯に染みる日本のファストフード', ['sweet_savory'], ['手軽', '甘辛', 'コスパ'], [75, 25, 35, 15, 85, 30]],
+      ['卵かけご飯', 'washoku', '炊きたてご飯に生卵と醤油を落とす究極のシンプル美食', ['soy_dashi'], ['朝食', 'シンプル', '手軽'], [45, 70, 10, 5, 55, 20]],
+      ['お茶漬け', 'washoku', '熱いお茶や出汁を注いでさらさらと味わうほっとする〆の一杯', ['soy_dashi', 'salt_light'], ['〆', '出汁', 'あっさり'], [10, 95, 5, 15, 40, 30]],
+      ['鮭おにぎり', 'washoku', '塩気の効いた焼き鮭と海苔の香りが間違いないおにぎりの王様', ['salt_light'], ['定番', 'ほっとする', '手軽'], [25, 80, 5, 5, 55, 25]],
+      ['ツナマヨおにぎり', 'washoku', 'ツナとマヨネーズのコクが白米と相性抜群な鉄板具材', ['cheese_cream', 'rich_fat'], ['濃厚', 'コンビニ', '手軽'], [70, 35, 15, 5, 60, 20]],
+      ['カレーライス', 'washoku', 'スパイスの香りとコクが溶け込んだ世代を問わず愛される国民食', ['spice_hot', 'rich_fat'], ['国民食', 'スパイス', 'ガッツリ'], [75, 20, 25, 75, 90, 45]],
+      ['カツカレー', 'washoku', '濃厚カレーとサクサクのとんかつがタッグを組んだ満腹メニュー', ['spice_hot', 'rich_fat'], ['最強タッグ', 'ボリューム', 'スパイス'], [90, 10, 25, 70, 100, 65]],
+      ['オムライス', 'washoku', 'ケチャップライスをふわとろ卵で包んだ喫茶・洋食の人気者', ['sweet_savory', 'cheese_cream'], ['ふわとろ', '洋食風', '定番'], [70, 35, 30, 5, 80, 60]],
+      ['チャーハン', 'washoku', '強火で一気に炒めたパラパラご飯と香ばしいラードの旨味', ['soy_dashi', 'rich_fat'], ['パラパラ', '町中華', '香ばしい'], [75, 25, 10, 20, 85, 40]],
+      ['炊き込みご飯', 'washoku', '鶏やきのこの出汁が米一粒一粒に染み込んだ季節感あるご飯', ['soy_dashi'], ['旬', '出汁', 'ほっこり'], [25, 85, 15, 5, 65, 55]],
+      ['おでん', 'washoku', '出汁が芯まで染みた大根や玉子、練り物を味わう冬の定番', ['soy_dashi', 'salt_light'], ['冬', '出汁', 'ヘルシー'], [20, 90, 15, 20, 55, 50]],
+      ['肉じゃが', 'washoku', 'ホクホクのじゃがいもと牛肉に甘辛い煮汁が染みたおふくろの味', ['sweet_savory', 'soy_dashi'], ['家庭の味', '甘辛', 'ほっこり'], [45, 65, 40, 5, 70, 40]],
+      ['サバの味噌煮', 'washoku', '脂ののった鯖をコクのある甘い味噌ダレで煮込んだご飯泥棒', ['sweet_savory'], ['ご飯が進む', '濃厚', '和食'], [65, 45, 45, 10, 75, 50]],
+      ['銀だらの西京焼き', 'washoku', '白味噌の甘みととろけるような銀だらの脂が上品に調和', ['sweet_savory', 'soy_dashi'], ['上品', 'とろける', '和食'], [60, 65, 40, 5, 60, 85]],
+      ['茶碗蒸し', 'washoku', '出汁の香りとなめらかな食感が心地よい和食の名脇役', ['soy_dashi', 'salt_light'], ['なめらか', '出汁', '上品'], [20, 90, 10, 5, 35, 65]],
+      ['冷奴', 'washoku', '薬味と醤油でつるりと味わう、シンプルで涼やかな豆腐料理', ['salt_light', 'soy_dashi'], ['さっぱり', 'ヘルシー', '夏'], [10, 95, 5, 15, 20, 20]],
+      ['だし巻き卵', 'washoku', 'たっぷりの出汁を含ませてふんわり焼き上げた職人の味わい', ['soy_dashi'], ['ふわふわ', '出汁', '定番'], [35, 80, 25, 5, 45, 50]],
+      ['塩鮭定食', 'washoku', 'パリッと焼いた皮と程よい塩気の身が白米を呼ぶ和食の基本', ['salt_light'], ['朝食', '和食', '王道'], [30, 80, 5, 5, 65, 40]],
+      ['豚汁', 'washoku', '豚肉のコクと根菜の甘みが味噌に溶け込んだ具だくさん汁物', ['soy_dashi', 'rich_fat'], ['具だくさん', 'ほっこり', '冬'], [55, 55, 20, 10, 65, 45]],
+      ['いなり寿司', 'washoku', '甘辛く煮た油揚げに酢飯を詰めた、手軽で奥深い定番寿司', ['sweet_savory'], ['甘辛', '手軽', '和食'], [35, 60, 55, 5, 55, 35]],
+      ['ネギトロ丼', 'washoku', 'たたいたマグロのねっとりとした脂とネギの風味が絡む人気丼', ['soy_dashi', 'rich_fat'], ['海鮮', 'とろける', '定番'], [65, 60, 10, 15, 70, 70]],
+      ['明太子おにぎり', 'washoku', 'ピリッと辛い粒々明太子が白米の甘みを引き立てる鉄板おにぎり', ['spice_hot', 'salt_light'], ['ピリ辛', '定番', '手軽'], [25, 75, 5, 45, 55, 30]],
+      ['サーモンアボカドのポキ丼', 'washoku', 'ごま油や醤油ダレで和えた海鮮と濃厚アボカドのハワイアン丼', ['soy_dashi', 'rich_fat'], ['濃厚', 'おしゃれ', '海鮮'], [65, 55, 15, 15, 75, 72]],
+      ['ハヤシライス', 'washoku', 'デミグラスソースと炒め玉ねぎの甘みが深いコクを生む洋風ご飯', ['sweet_savory', 'rich_fat'], ['コク', '洋食', 'まろやか'], [75, 25, 35, 5, 85, 55]],
+
+      // 2. ラーメン・麺類 (32)
+      ['醤油ラーメン', 'noodles', '鶏ガラや魚介の澄んだ旨味と醤油の香りが広がる原点の一杯', ['soy_dashi'], ['王道', 'あっさり', '出汁'], [50, 70, 10, 15, 75, 45]],
+      ['味噌ラーメン', 'noodles', '炒め野菜の甘みと濃厚な味噌スープが体に染みる札幌系など', ['rich_fat', 'spice_hot'], ['濃厚', '冬', 'コク'], [80, 25, 20, 30, 85, 50]],
+      ['豚骨ラーメン', 'noodles', '長時間炊き出した白濁豚骨スープと極細麺が絡む九州の魂', ['rich_fat'], ['こってり', '細麺', 'パンチ'], [92, 15, 10, 20, 85, 50]],
+      ['塩ラーメン', 'noodles', 'ごまかしの効かない澄み切ったスープが素材の旨味を伝える一杯', ['salt_light', 'soy_dashi'], ['繊細', 'あっさり', '透き通る'], [35, 88, 10, 10, 70, 50]],
+      ['家系ラーメン', 'noodles', '濃厚豚骨醤油スープに鶏油・ほうれん草・海苔が乗るご飯泥棒', ['rich_fat', 'soy_dashi'], ['豚骨醤油', '濃厚', 'ご飯必須'], [95, 10, 10, 20, 95, 50]],
+      ['二郎系ラーメン', 'noodles', '極太ワシワシ麺と山盛りヤサイ・アブラ・ニンニクの背徳の一杯', ['rich_fat', 'spice_hot'], ['背徳', 'ニンニク', '爆盛り'], [100, 5, 10, 45, 100, 55]],
+      ['つけ麺', 'noodles', '冷水で締めたコシのある太麺を濃厚魚介豚骨スープにくぐらせる', ['rich_fat', 'soy_dashi'], ['濃厚魚介', '太麺', 'ガッツリ'], [85, 20, 15, 20, 90, 55]],
+      ['油そば・まぜそば', 'noodles', 'スープなしで特製タレ・香味油・具材を豪快に混ぜて味わう', ['rich_fat', 'spice_hot'], ['ジャンク', '濃厚', '混ぜる'], [90, 10, 10, 35, 90, 45]],
+      ['担々麺', 'noodles', '濃厚な練り胡麻のコクと辣油・花椒のシビ辛がクセになる中華麺', ['spice_hot', 'rich_fat'], ['ピリ辛', '胡麻', 'シビレ'], [80, 20, 15, 85, 80, 55]],
+      ['ざるそば', 'noodles', 'そば本来の香りと喉越しをキリッとしたつゆで味わう日本の粋', ['soy_dashi', 'salt_light'], ['さっぱり', '香り', 'ヘルシー'], [10, 95, 10, 15, 55, 50]],
+      ['天ぷらそば', 'noodles', '温かい出汁に海老天の衣がじゅわっと溶け出す至福のそば', ['soy_dashi'], ['サクサク', '出汁', '定番'], [55, 65, 20, 10, 75, 60]],
+      ['きつねうどん', 'noodles', '甘辛く煮たジューシーな油揚げが関西風出汁と溶け合う一杯', ['soy_dashi', 'sweet_savory'], ['甘辛お揚げ', '出汁', '優しい'], [30, 85, 40, 5, 70, 35]],
+      ['釜玉うどん', 'noodles', '茹でたて熱々の讃岐うどんに生卵と出汁醤油を絡めるシンプルさ', ['soy_dashi'], ['もちもち', '濃厚', 'シンプル'], [55, 60, 15, 10, 75, 35]],
+      ['カレーうどん', 'noodles', '和風出汁で割ったスパイシーなとろみカレースープが麺に絡む', ['spice_hot', 'soy_dashi'], ['スパイシー', 'とろみ', '熱々'], [75, 20, 20, 65, 85, 45]],
+      ['味噌煮込みうどん', 'noodles', '八丁味噌ベースの濃厚スープで硬めの麺を土鍋で煮込む名古屋名物', ['rich_fat', 'soy_dashi'], ['濃厚', '赤味噌', '熱々'], [75, 25, 25, 15, 85, 60]],
+      ['焼きそば', 'noodles', '鉄板で焼いた麺にウスターソースが香ばしく焦げる屋台の味', ['sweet_savory'], ['ソース', '屋台', '香ばしい'], [70, 20, 30, 20, 80, 30]],
+      ['冷やし中華', 'noodles', '酸味の効いた醤油ダレや胡麻ダレで具材と麺をさっぱり頂く夏麺', ['salt_light'], ['夏', 'さっぱり', '酸味'], [25, 85, 25, 20, 65, 45]],
+      ['ナポリタン', 'noodles', '太麺をケチャップとバターで炒めた昭和レトロな喫茶店の定番', ['sweet_savory'], ['喫茶店', 'ケチャップ', '懐かし'], [70, 25, 40, 10, 80, 45]],
+      ['カルボナーラ', 'noodles', '卵黄・チーズ・黒胡椒・ベーコンが織りなす濃厚クリーミーパスタ', ['cheese_cream', 'rich_fat'], ['濃厚', 'チーズ', 'クリーミー'], [90, 15, 15, 20, 85, 65]],
+      ['ペペロンチーノ', 'noodles', 'ニンニクとオリーブオイル、唐辛子だけで勝負するイタリアンの真髄', ['spice_hot', 'salt_light'], ['ニンニク', 'シンプル', 'ピリ辛'], [60, 50, 5, 65, 70, 55]],
+      ['ミートソースパスタ', 'noodles', 'ひき肉と香味野菜をじっくり煮込んだコク深い王道トマトパスタ', ['sweet_savory', 'rich_fat'], ['コク', '洋食', '定番'], [75, 30, 30, 15, 85, 50]],
+      ['明太子パスタ', 'noodles', 'ピリ辛明太子とバター・海苔が絡む日本生まれの絶品和風パスタ', ['cheese_cream', 'spice_hot'], ['和風パスタ', 'ピリ辛', 'クリーミー'], [65, 50, 10, 45, 75, 60]],
+      ['ジェノベーゼ', 'noodles', 'フレッシュバジルと松の実、チーズの香りが爽やかな緑のパスタ', ['cheese_cream', 'salt_light'], ['バジル', 'おしゃれ', '香り'], [65, 55, 5, 15, 70, 75]],
+      ['フォー', 'noodles', '牛や鶏の澄んだスープに平打ち米粉麺とパクチーが香るベトナム麺', ['salt_light'], ['エスニック', 'あっさり', '米粉麺'], [20, 90, 10, 30, 60, 55]],
+      ['冷麺', 'noodles', '強いコシのある半透明麺とさっぱり牛骨スープ、キムチの調和', ['salt_light', 'spice_hot'], ['コシ', 'さっぱり', '焼肉の〆'], [20, 88, 20, 35, 60, 60]],
+      ['焼きうどん', 'noodles', 'もちもちのうどんを醤油やソースで香ばしく炒めたほっとする一皿', ['soy_dashi', 'sweet_savory'], ['もちもち', '香ばしい', '定番'], [55, 45, 20, 10, 75, 30]],
+      ['鶏白湯ラーメン', 'noodles', '鶏を長時間煮込んだポタージュのように濃厚でまろやかなスープ', ['rich_fat', 'cheese_cream'], ['クリーミー', '濃厚', '鶏'], [85, 25, 15, 10, 85, 55]],
+      ['肉うどん', 'noodles', '甘辛く煮た牛肉の旨味が出汁に溶け出した食べ応え抜群のうどん', ['sweet_savory', 'soy_dashi'], ['甘辛', '出汁', 'ボリューム'], [65, 45, 40, 5, 85, 45]],
+      ['台湾まぜそば', 'noodles', 'ピリ辛ミンチとニラ・魚粉・卵黄を太麺に絡めるパンチの効いた味', ['spice_hot', 'rich_fat'], ['旨辛', 'ニンニク', 'ジャンク'], [90, 10, 10, 75, 95, 50]],
+      ['旨辛ラーメン', 'noodles', '唐辛子とニンニクがガツンと効いた無性に食べたくなる韓国系辛麺', ['spice_hot'], ['激辛', '夜食', 'ジャンク'], [60, 15, 10, 92, 75, 25]],
+      ['ボンゴレビアンコ', 'noodles', 'あさりの旨味と白ワイン・ニンニクが効いた魚介系オイルパスタ', ['salt_light', 'spice_hot'], ['魚介', 'ニンニク', 'さっぱり'], [45, 75, 5, 30, 70, 65]],
+      ['とろろそば', 'noodles', 'すりおろした山芋の粘りと出汁がそばに絡む滋養豊かな一杯', ['soy_dashi', 'salt_light'], ['ヘルシー', 'のどごし', '和食'], [15, 90, 10, 5, 55, 50]],
+
+      // 3. 肉・グリル・揚げ物 (32)
+      ['カルビ焼肉', 'meat', '網の上で脂がジュワッと弾ける焼肉の主役、白米との相性は無敵', ['rich_fat', 'sweet_savory'], ['ジューシー', '脂', 'ご褒美'], [95, 10, 25, 15, 95, 90]],
+      ['牛タン塩', 'meat', 'サクッとした歯切れと溢れる肉汁をレモンでさっぱり味わう人気部位', ['salt_light'], ['食感', 'レモン', '焼肉'], [60, 60, 5, 20, 75, 90]],
+      ['ハラミ焼肉', 'meat', '赤身のような深い肉の旨味と柔らかさを兼ね備えた焼肉の優等生', ['sweet_savory', 'rich_fat'], ['肉々しい', '旨味', '人気'], [75, 35, 15, 15, 90, 85]],
+      ['サーロインステーキ', 'meat', '厚切りの牛肉をシンプルに焼き上げ、肉本来のポテンシャルを堪能', ['salt_light', 'rich_fat'], ['豪華', '肉塊', '王道'], [85, 25, 5, 20, 95, 98]],
+      ['ハンバーグ', 'meat', 'ナイフを入れると肉汁が溢れ出す、老若男女に愛される洋食の王様', ['sweet_savory', 'rich_fat'], ['肉汁', '定番', '洋食'], [80, 25, 25, 10, 90, 65]],
+      ['チーズインハンバーグ', 'meat', 'ジューシーな肉の中から熱々の濃厚チーズがとろけ出す背徳の美味', ['cheese_cream', 'rich_fat'], ['濃厚', 'とろける', '背徳'], [95, 10, 20, 10, 95, 70]],
+      ['ローストビーフ', 'meat', '低温でしっとり仕上げた赤身肉を西洋わさびやソースで上品に頂く', ['salt_light', 'soy_dashi'], ['しっとり', 'パーティ', '上品'], [50, 65, 10, 20, 75, 90]],
+      ['すき焼き', 'meat', 'サシの入った薄切り牛肉を甘い割下で煮て溶き卵に絡める至高の鍋', ['sweet_savory', 'rich_fat'], ['贅沢', '甘辛', '卵絡め'], [85, 25, 55, 5, 90, 98]],
+      ['しゃぶしゃぶ', 'meat', '出汁にくぐらせた肉をポン酢やごまダレでさっぱり味わう鍋料理', ['salt_light', 'soy_dashi'], ['さっぱり', 'ごまダレ', 'ヘルシー'], [45, 80, 15, 10, 75, 85]],
+      ['ジンギスカン', 'meat', 'クセになる旨味のラム肉ともやしを特製ダレで焼く北海道の名物', ['sweet_savory'], ['ヘルシー', '香ばしい', '北海道'], [65, 45, 20, 20, 85, 75]],
+      ['ロースとんかつ', 'meat', 'サクサクの衣とジューシーな豚肉の甘みがソースで引き立つ王道', ['sweet_savory', 'rich_fat'], ['サクサク', 'ジューシー', '王道'], [85, 20, 15, 15, 95, 70]],
+      ['味噌カツ', 'meat', 'サクサクのとんかつに濃厚で甘辛い八丁味噌ダレをかけた名古屋の味', ['sweet_savory', 'rich_fat'], ['濃厚', '名古屋', '甘辛'], [90, 15, 45, 10, 95, 70]],
+      ['鶏の唐揚げ', 'meat', 'ニンニク醤油の下味が染みたカリッとジューシーな国民的おかず', ['soy_dashi', 'rich_fat'], ['国民的', 'ジューシー', '定番'], [85, 20, 10, 20, 85, 45]],
+      ['油淋鶏', 'meat', 'カリッと揚げた鶏肉に香味ネギたっぷりの甘酸っぱいタレをかけた一皿', ['sweet_savory'], ['甘酸っぱい', 'ネギ', 'サクサク'], [75, 35, 30, 25, 85, 55]],
+      ['チキン南蛮', 'meat', '甘酢をまとった揚げ鶏に濃厚タルタルソースがたっぷりかかる罪深い味', ['cheese_cream', 'sweet_savory'], ['タルタル', '甘酢', '濃厚'], [90, 15, 35, 10, 95, 60]],
+      ['ねぎまの焼き鳥', 'meat', '炭火で香ばしく焼いた鶏もも肉と甘い長ねぎの黄金コンビ', ['sweet_savory', 'salt_light'], ['炭火', 'おつまみ', '定番'], [55, 55, 25, 15, 65, 55]],
+      ['つくねの焼き鳥', 'meat', '軟骨の食感と濃厚な甘辛タレ、卵黄を絡めて味わう人気串', ['sweet_savory'], ['卵黄', '甘辛タレ', 'ジューシー'], [65, 45, 35, 10, 65, 55]],
+      ['手羽先唐揚げ', 'meat', '甘辛いタレと黒胡椒がピリッと効いた何本でもいけるスパイシー鶏', ['spice_hot', 'sweet_savory'], ['スパイシー', 'パリパリ', 'おつまみ'], [75, 30, 20, 50, 65, 50]],
+      ['豚の生姜焼き', 'meat', '生姜と醤油の香ばしいタレが豚ロースに絡む定食屋の絶対エース', ['soy_dashi', 'sweet_savory'], ['定食', 'ご飯必須', '香ばしい'], [70, 35, 30, 25, 85, 40]],
+      ['豚の角煮', 'meat', '箸でほぐれるほどとろとろに煮込んだ脂身と甘辛いタレの極み', ['sweet_savory', 'rich_fat'], ['とろとろ', '甘辛', '濃厚'], [90, 15, 45, 10, 85, 75]],
+      ['サムギョプサル', 'meat', 'カリッと焼いた豚バラをキムチやニンニクとサンチュで包む韓国焼肉', ['spice_hot', 'rich_fat'], ['韓国', 'サンチュ', 'ジューシー'], [85, 30, 10, 45, 90, 75]],
+      ['スペアリブ', 'meat', '骨付き豚肉をBBQソースで豪快に焼き上げたワイルドなご馳走', ['sweet_savory', 'rich_fat'], ['豪快', 'BBQ', '甘辛'], [85, 15, 40, 25, 90, 80]],
+      ['ローストチキン', 'meat', '皮はパリッと身はジューシーにハーブで焼き上げた祝祭の肉料理', ['salt_light', 'rich_fat'], ['パーティ', 'ハーブ', 'ジューシー'], [70, 40, 15, 20, 85, 85]],
+      ['ビーフシチュー', 'meat', '赤ワインとデミグラスで牛肉がほろほろになるまで煮込んだ洋食', ['rich_fat', 'sweet_savory'], ['濃厚', 'ほろほろ', '洋食'], [85, 20, 25, 10, 85, 88]],
+      ['もつ鍋', 'meat', 'ぷりぷりの牛もつとニラ・キャベツをニンニク効くスープで煮込む鍋', ['rich_fat', 'spice_hot'], ['ぷりぷり', 'ニンニク', '冬'], [85, 30, 10, 40, 85, 75]],
+      ['もも・皮の塩焼き鳥', 'meat', '香ばしく焼いた鶏ももや鶏皮をシンプルな塩で味わう通好みの串', ['salt_light'], ['炭火', '塩', 'おつまみ'], [60, 50, 5, 10, 60, 55]],
+      ['牛レアカツ', 'meat', '薄い衣でサッと揚げたレア牛肉をわさび醤油や岩塩で味わう贅沢', ['soy_dashi', 'rich_fat'], ['レア', 'サクサク', '贅沢'], [80, 40, 5, 20, 85, 85]],
+      ['照り焼きチキン', 'meat', '甘辛い醤油ダレが皮目に照りッと絡む、ご飯にもパンにも合う定番', ['sweet_savory'], ['甘辛', 'ジューシー', '定番'], [75, 30, 50, 5, 80, 45]],
+      ['牛タンシチュー', 'meat', '分厚い牛タンがスプーンで切れるほど柔らかく煮込まれた極上シチュー', ['rich_fat'], ['とろとろ', '濃厚', '高級'], [85, 20, 20, 10, 85, 92]],
+      ['チーズタッカルビ', 'meat', '甘辛コチュジャンの鶏肉と野菜をたっぷりの溶かしチーズに絡める', ['cheese_cream', 'spice_hot'], ['韓国', 'チーズ', '旨辛'], [90, 10, 30, 65, 90, 65]],
+      ['メンチカツ', 'meat', 'ザクザク衣の中に玉ねぎの甘みと肉汁が詰まった精肉店の味', ['rich_fat', 'sweet_savory'], ['肉汁', 'サクサク', '揚げ物'], [88, 15, 20, 10, 85, 40]],
+      ['冷しゃぶサラダ', 'meat', '茹でた薄切り豚肉を冷やし、ごまダレやポン酢で頂く爽やかメニュー', ['salt_light'], ['さっぱり', '夏', 'ヘルシー'], [35, 85, 15, 10, 65, 40]],
+
+      // 4. 洋食・パン・粉もの (32)
+      ['マルゲリータピザ', 'western', 'トマトソース、モッツァレラ、バジルの3色が織りなすナポリの王道', ['cheese_cream', 'salt_light'], ['チーズ', 'トマト', '定番'], [75, 40, 15, 10, 80, 65]],
+      ['クワトロフォルマッジ', 'western', '4種のチーズの濃厚な塩気にはちみつをかけて楽しむ大人のピザ', ['cheese_cream', 'sweet_dessert'], ['チーズ', 'はちみつ', '濃厚'], [95, 15, 45, 5, 80, 75]],
+      ['マカロニグラタン', 'western', '熱々のホワイトソースと焦げたチーズが心まで温める洋食の定番', ['cheese_cream', 'rich_fat'], ['クリーミー', '熱々', '冬'], [85, 20, 20, 5, 80, 60]],
+      ['ドリア', 'western', 'バターライスにホワイトソースとチーズを乗せて焼いた日本発祥洋食', ['cheese_cream', 'rich_fat'], ['濃厚', 'チーズ', '洋食'], [85, 20, 20, 5, 85, 60]],
+      ['ラザニア', 'western', 'パスタシート、ミートソース、ベシャメルソースが幾層にも重なる濃厚さ', ['cheese_cream', 'rich_fat'], ['ミートソース', 'チーズ', '濃厚'], [90, 15, 20, 10, 90, 70]],
+      ['ビーフストロガノフ', 'western', '牛肉とマッシュルームにサワークリームの酸味が効いた上品な煮込み', ['cheese_cream', 'rich_fat'], ['サワークリーム', '濃厚', '高級感'], [80, 30, 15, 10, 80, 80]],
+      ['エビフライ', 'western', '大きな海老のプリプリ食感とサクサク衣、タルタルソースの黄金比', ['cheese_cream', 'rich_fat'], ['プリプリ', 'タルタル', '洋食'], [75, 35, 15, 5, 75, 70]],
+      ['カキフライ', 'western', 'サクッと噛めば濃厚な牡蠣のエキスが溢れ出す冬の味覚の代表格', ['rich_fat'], ['冬', 'ジューシー', '海のミルク'], [80, 30, 10, 5, 75, 75]],
+      ['カニクリームコロッケ', 'western', '薄い衣の中に蟹の旨味たっぷりのベシャメルがとろける洋食技術', ['cheese_cream', 'rich_fat'], ['とろとろ', 'サクサク', '洋食'], [85, 20, 25, 5, 75, 60]],
+      ['アジフライ', 'western', 'ふっくら肉厚な鯵をサクッと揚げた、醤油でもソースでも旨い定食', ['salt_light', 'rich_fat'], ['サクフワ', '定食', '定番'], [65, 45, 10, 5, 75, 40]],
+      ['お好み焼き', 'western', 'キャベツと生地を鉄板で焼き、ソース・マヨ・青のりで仕上げる粉もの王', ['sweet_savory'], ['ソース', 'マヨ', '粉もの'], [80, 20, 35, 10, 85, 55]],
+      ['たこ焼き', 'western', '外はカリッと中はとろとろ、タコの食感とソースが香る関西の魂', ['sweet_savory'], ['とろとろ', 'ソース', '屋台'], [70, 30, 35, 10, 65, 45]],
+      ['もんじゃ焼き', 'western', '出汁の効いたゆるめの生地をヘラで焦がしながらつまむ下町の味', ['soy_dashi', 'sweet_savory'], ['出汁', '香ばしい', '下町'], [65, 35, 20, 15, 60, 55]],
+      ['明石焼き', 'western', '卵たっぷりのふわふわ生地を優しい三つ葉入り出汁に浸して食べる', ['soy_dashi', 'salt_light'], ['ふわふわ', '出汁', '優しい'], [35, 80, 15, 5, 55, 60]],
+      ['クロワッサン', 'western', '幾層にも重なるバターの香りと繊細なパリパリ食感が魅力のパン', ['cheese_cream'], ['バター', 'サクサク', '朝食'], [75, 30, 30, 0, 45, 55]],
+      ['メロンパン', 'western', 'ザクザクの甘いクッキー生地と中のふんわりパンの食感が楽しい', ['sweet_dessert'], ['サクふわ', '甘い', '菓子パン'], [55, 30, 80, 0, 55, 35]],
+      ['カレーパン', 'western', 'カリッと揚げた生地の中に濃厚なスパイシーカレーが詰まった惣菜パン', ['spice_hot', 'rich_fat'], ['揚げパン', 'スパイス', 'サクサク'], [80, 15, 20, 60, 70, 35]],
+      ['塩パン', 'western', '底面がバターでカリッと焼かれ、岩塩が甘みを引き立てる人気パン', ['cheese_cream', 'salt_light'], ['バター', 'シンプル', 'もちもち'], [65, 45, 15, 0, 50, 40]],
+      ['ミックスサンド', 'western', 'ふんわり食パンに濃厚たまごサラダやハム野菜を挟んだ定番軽食', ['cheese_cream', 'salt_light'], ['手軽', '具だくさん', 'ランチ'], [45, 65, 15, 10, 60, 40]],
+      ['カツサンド', 'western', '分厚いロースカツとソースがトーストに挟まれたご馳走サンド', ['sweet_savory', 'rich_fat'], ['ボリューム', 'ソース', 'ご褒美'], [85, 20, 25, 10, 85, 65]],
+      ['ハンバーガー', 'western', '香ばしいバンズと肉厚パティ、新鮮野菜が一体となるグルメの定番', ['rich_fat', 'sweet_savory'], ['ジャンク', '肉厚', '王道'], [85, 15, 20, 15, 90, 45]],
+      ['チーズバーガー', 'western', '肉汁溢れるパティにとろけるチェダーチーズが絡む究極のジャンク', ['cheese_cream', 'rich_fat'], ['濃厚', '背徳', 'ジャンク'], [92, 10, 20, 15, 92, 45]],
+      ['ホットドッグ', 'western', 'パリッと弾けるソーセージとマスタードを挟んだ気軽なアメリカン軽食', ['spice_hot', 'rich_fat'], ['手軽', 'マスタード', 'ジャンク'], [75, 20, 15, 30, 70, 30]],
+      ['フレンチトースト', 'western', 'アパレイユが芯まで染みたパンをバターで焼くとろける甘い朝食', ['sweet_dessert', 'cheese_cream'], ['とろける', '甘い', 'カフェ'], [70, 25, 80, 0, 65, 70]],
+      ['パンケーキ', 'western', 'ふわふわの生地にバターとメープルシロップをたっぷりかける幸福', ['sweet_dessert', 'cheese_cream'], ['ふわふわ', '甘い', 'カフェ'], [65, 30, 85, 0, 65, 75]],
+      ['明太フランス', 'western', 'ハード系バゲットにたっぷりの明太バターがじゅわっと染み込んだ逸品', ['cheese_cream', 'spice_hot'], ['ガーリック', 'ピリ辛', 'パン'], [75, 25, 5, 40, 60, 55]],
+      ['フィッシュ＆チップス', 'western', 'サクサク衣の白身魚フライと太めポテトにビネガーを振る英国名物', ['salt_light', 'rich_fat'], ['サクサク', 'ジャンク', 'ビール'], [80, 25, 5, 10, 80, 50]],
+      ['ロールキャベツ', 'western', '肉ダネを包んだ甘いキャベツをコンソメやトマトで煮込んだ優しい洋食', ['salt_light', 'soy_dashi'], ['ほっこり', '優しい', '洋食'], [45, 70, 20, 5, 70, 55]],
+      ['キッシュ', 'western', 'サクサクのパイ生地に卵・生クリーム・ベーコンを流して焼いた仏惣菜', ['cheese_cream'], ['おしゃれ', '濃厚', 'カフェ'], [75, 35, 15, 5, 60, 70]],
+      ['ピザトースト', 'western', '厚切り食パンにピザソースとピーマン、チーズを乗せた喫茶店の味', ['cheese_cream', 'sweet_savory'], ['喫茶店', 'チーズ', '手軽'], [75, 25, 20, 10, 70, 35]],
+      ['サーモンベーグル', 'western', 'もちもちベーグルにスモークサーモンとクリームチーズを挟んだ定番', ['cheese_cream', 'salt_light'], ['もちもち', 'おしゃれ', 'カフェ'], [60, 55, 10, 5, 65, 65]],
+      ['クラムチャウダー', 'western', 'あさりの旨味と野菜・ベーコンが溶け込んだ濃厚クリームスープ', ['cheese_cream'], ['濃厚', '冬', 'ほっこり'], [70, 40, 15, 5, 55, 55]],
+
+      // 5. 中華・エスニック (32)
+      ['焼き餃子', 'asian', 'パリパリの羽根とジューシーな肉汁・ニンニクが弾ける国民的中華', ['soy_dashi', 'spice_hot'], ['パリパリ', 'ニンニク', '定番'], [75, 30, 10, 30, 75, 45]],
+      ['小籠包', 'asian', '薄い皮の中に熱い絶品スープが閉じ込められた点心の最高峰', ['soy_dashi', 'rich_fat'], ['肉汁', '点心', '熱々'], [70, 45, 15, 10, 65, 75]],
+      ['シュウマイ', 'asian', '豚肉と玉ねぎの甘みがぎゅっと詰まったジューシーな蒸し点心', ['soy_dashi'], ['ジューシー', 'からし', '点心'], [65, 45, 15, 15, 65, 50]],
+      ['麻婆豆腐', 'asian', '豆板醤の辛味と花椒の痺れ、ひき肉の旨味が絡むご飯必須の四川料理', ['spice_hot', 'rich_fat'], ['シビ辛', 'ご飯必須', '中華'], [75, 25, 10, 90, 80, 50]],
+      ['エビチリ', 'asian', 'プリプリの大海老に甘酸っぱくてピリ辛なチリソースが絡む中華王道', ['sweet_savory', 'spice_hot'], ['プリプリ', '甘辛', '中華'], [70, 35, 35, 55, 75, 70]],
+      ['青椒肉絲', 'asian', 'シャキシャキのピーマン・筍と細切り牛肉をオイスターソースで炒める', ['soy_dashi'], ['シャキシャキ', '旨味', '中華'], [65, 45, 20, 15, 75, 50]],
+      ['回鍋肉', 'asian', '甜麺醤の甘辛い味噌ダレが豚バラとキャベツに絡む濃厚ご飯のお供', ['sweet_savory', 'rich_fat'], ['甘味噌', 'ご飯必須', '濃厚'], [85, 20, 35, 30, 85, 45]],
+      ['酢豚', 'asian', 'カリッと揚げた豚肉と野菜に甘酢あんが絡む色鮮やかな中華の定番', ['sweet_savory'], ['甘酢', 'カリッと', '中華'], [75, 30, 50, 10, 80, 55]],
+      ['八宝菜', 'asian', '魚介・肉・野菜の旨味がとろみのある塩や醤油餡に凝縮された一皿', ['soy_dashi', 'salt_light'], ['具だくさん', 'とろみ', 'バランス'], [45, 70, 15, 5, 70, 50]],
+      ['レバニラ炒め', 'asian', '臭みのないレバーとニラ・もやしを強火で炒めたスタミナ町中華', ['soy_dashi', 'spice_hot'], ['スタミナ', '香ばしい', '町中華'], [75, 30, 15, 30, 80, 40]],
+      ['北京ダック', 'asian', 'パリパリに焼いた鴨皮を甜麺醤とネギと一緒に薄餅で巻く宮廷料理', ['sweet_savory'], ['パリパリ', '高級', '贅沢'], [80, 30, 40, 10, 70, 98]],
+      ['春巻き', 'asian', 'パリッと軽快な皮の中に熱々の五目あんが詰まった揚げ点心', ['soy_dashi', 'rich_fat'], ['パリパリ', '熱々', '中華'], [75, 30, 15, 10, 60, 45]],
+      ['肉まん', 'asian', 'ふかふかの生地を割ればジューシーな肉あんが顔を出す冬の風物詩', ['soy_dashi'], ['冬', 'ふわふわ', 'コンビニ'], [65, 40, 25, 10, 65, 30]],
+      ['あんかけ焼きそば', 'asian', '焼き目をつけた麺に熱々の五目あんがたっぷりかかる満足の一皿', ['soy_dashi', 'rich_fat'], ['カリッと', 'とろみ', '具だくさん'], [70, 35, 20, 15, 85, 55]],
+      ['グリーンカレー', 'asian', '青唐辛子の鋭い辛さとココナッツミルクのコクが融合したタイカレー', ['spice_hot', 'cheese_cream'], ['ココナッツ', '激辛', 'タイ'], [70, 30, 25, 92, 75, 65]],
+      ['ガパオライス', 'asian', 'バジル香るピリ辛鶏挽肉炒めと目玉焼きを崩して食べるタイの定番', ['spice_hot', 'soy_dashi'], ['バジル', 'ピリ辛', 'タイ'], [65, 40, 20, 70, 80, 60]],
+      ['カオマンガイ', 'asian', '鶏の旨味で炊いたご飯としっとり蒸し鶏を特製タレで味わう一皿', ['salt_light', 'soy_dashi'], ['しっとり', 'さっぱり', 'タイ'], [40, 80, 15, 30, 75, 60]],
+      ['パッタイ', 'asian', 'もちもちの米麺をタマリンドの甘酸っぱいソースと海老で炒めた麺', ['sweet_savory'], ['甘酸っぱい', 'もちもち', 'タイ'], [55, 50, 40, 35, 75, 60]],
+      ['生春巻き', 'asian', '透き通るライスペーパーで海老と生野菜を巻いたヘルシー前菜', ['salt_light', 'sweet_savory'], ['ヘルシー', 'もちもち', 'さっぱり'], [20, 90, 25, 30, 40, 55]],
+      ['タコス', 'asian', '香ばしいトルティーヤにスパイス肉とサルサを挟むメキシコの定番', ['spice_hot', 'salt_light'], ['スパイシー', 'メキシカン', '手軽'], [65, 45, 10, 70, 65, 60]],
+      ['ケバブ', 'asian', 'スパイスで焼いた削ぎ落とし肉とソースをピタパンに詰めた屋台グルメ', ['spice_hot', 'rich_fat'], ['スパイス', '肉々しい', '屋台'], [80, 25, 15, 55, 85, 45]],
+      ['ビビンバ', 'asian', '彩り豊かなナムル・挽肉・コチュジャンを豪快に混ぜて食べる韓国丼', ['spice_hot', 'sweet_savory'], ['野菜たっぷり', 'コチュジャン', '韓国'], [55, 55, 20, 55, 80, 55]],
+      ['石焼ビビンバ', 'asian', '熱々の石鍋でジュージューと作る香ばしいおこげがたまらない一品', ['spice_hot', 'rich_fat'], ['おこげ', '熱々', '韓国'], [65, 45, 20, 60, 85, 65]],
+      ['スンドゥブチゲ', 'asian', '魚介の出汁が効いた真っ赤な辛旨スープで柔らかい豆腐を煮込む鍋', ['spice_hot'], ['旨辛', '豆腐', '熱々'], [55, 55, 10, 85, 70, 60]],
+      ['ヤンニョムチキン', 'asian', 'ザクザク衣のフライドチキンに甘辛いコチュジャンタレを絡めた韓国味', ['sweet_savory', 'spice_hot'], ['甘辛', 'ザクザク', '韓国'], [85, 15, 55, 65, 80, 55]],
+      ['バターチキンカレー', 'asian', 'トマトとバター・生クリームのまろやかなコクがスパイスを包む人気カレー', ['cheese_cream', 'spice_hot'], ['まろやか', 'インド', '人気'], [85, 15, 30, 45, 85, 65]],
+      ['チーズナン', 'asian', '焼きたてのもちもちナンの中から熱々のチーズが溢れ出す悪魔的旨さ', ['cheese_cream', 'rich_fat'], ['チーズ', 'もちもち', '背徳'], [90, 10, 25, 10, 85, 60]],
+      ['海鮮チヂミ', 'asian', '外はカリッと中はもちっとした生地にイカやニラが詰まった韓国お好み', ['soy_dashi', 'rich_fat'], ['カリもち', '韓国', 'おつまみ'], [65, 35, 10, 25, 70, 50]],
+      ['棒々鶏', 'asian', 'しっとり蒸し鶏ときゅうりに濃厚な練り胡麻ダレをかけた冷菜', ['salt_light', 'rich_fat'], ['ごまダレ', 'ヘルシー', '中華'], [45, 75, 25, 15, 55, 45]],
+      ['よだれ鶏', 'asian', 'しっとり茹で鶏に辣油と花椒・黒酢の効いた特製ダレをかける四川冷菜', ['spice_hot', 'soy_dashi'], ['シビ辛', 'しっとり', 'おつまみ'], [50, 60, 15, 75, 55, 60]],
+      ['サムゲタン', 'asian', '丸鶏にもち米や高麗人参を詰めて白濁するまで煮込んだ滋養スープ', ['salt_light'], ['薬膳', 'ほろほろ', '優しい'], [40, 80, 10, 5, 75, 80]],
+      ['ルーロー飯', 'asian', '八角香る甘辛いタレで煮た刻み豚バラ肉をご飯に乗せる台湾屋台飯', ['sweet_savory', 'spice_hot'], ['台湾', '甘辛', '八角'], [80, 20, 45, 25, 80, 60]],
+
+      // 6. おつまみ・居酒屋 (32)
+      ['ポテトサラダ', 'izakaya', 'ほくほくのじゃがいもとマヨネーズ・黒胡椒が居酒屋のレベルを物語る', ['cheese_cream', 'rich_fat'], ['定番', 'まろやか', '副菜'], [65, 45, 20, 10, 55, 35]],
+      ['シーザーサラダ', 'izakaya', 'ロメインレタスに濃厚チーズドレッシングとカリカリクルトンが絡む', ['cheese_cream', 'salt_light'], ['チーズ', 'クルトン', '定番'], [55, 65, 10, 10, 45, 45]],
+      ['チョレギサラダ', 'izakaya', 'ごま油とニンニクの効いた塩ダレ・韓国のりで無限に食べられるサラダ', ['salt_light', 'spice_hot'], ['ごま油', '韓国のり', 'さっぱり'], [40, 75, 10, 15, 35, 40]],
+      ['枝豆', 'izakaya', 'ビールのお供の不動の4番、程よい塩気と豆の甘みが止まらない', ['salt_light'], ['ビール必須', 'シンプル', 'さっぱり'], [15, 90, 10, 5, 25, 25]],
+      ['冷やしトマト', 'izakaya', 'キンキンに冷えた完熟トマトに塩やマヨを添える口直しに最高の一品', ['salt_light'], ['さっぱり', 'ヘルシー', '夏'], [5, 98, 25, 0, 15, 25]],
+      ['白菜キムチ', 'izakaya', '魚介の旨味と唐辛子の辛味が発酵によって深まった万能おつまみ', ['spice_hot'], ['発酵', 'ピリ辛', 'ご飯にも'], [20, 75, 15, 80, 25, 30]],
+      ['チャンジャ', 'izakaya', 'タラの内臓をヤンニョムで漬けたコリコリ食感の旨辛珍味', ['spice_hot'], ['コリコリ', '旨辛', '珍味'], [35, 60, 15, 85, 25, 55]],
+      ['もつ煮込み', 'izakaya', '味噌ベースでじっくり煮込んだ柔らかい豚もつと根菜の居酒屋名物', ['rich_fat', 'soy_dashi'], ['居酒屋', 'とろとろ', '濃厚'], [75, 30, 15, 30, 70, 50]],
+      ['たこわさび', 'izakaya', '生タコのコリコリ食感と鼻にツンと抜ける茎わさびが酒を呼ぶ珍味', ['salt_light', 'spice_hot'], ['ツンとくる', '珍味', 'さっぱり'], [15, 85, 5, 75, 20, 45]],
+      ['エイヒレの炙り', 'izakaya', '軽く炙って香ばしさを引き出したエイヒレを七味マヨでつまむ粋', ['sweet_savory'], ['香ばしい', 'マヨ七味', '渋い'], [25, 75, 25, 20, 25, 50]],
+      ['あん肝ポン酢', 'izakaya', '濃厚でクリーミーな海のフォアグラをさっぱりポン酢ともみじおろしで', ['rich_fat', 'soy_dashi'], ['海のフォアグラ', '濃厚', '冬'], [85, 40, 5, 15, 45, 85]],
+      ['馬刺し', 'izakaya', 'クセのない赤身や霜降り肉を甘い九州醤油とニンニク・生姜で味わう', ['soy_dashi', 'salt_light'], ['さっぱり', 'ニンニク生姜', '贅沢'], [30, 85, 10, 35, 55, 90]],
+      ['ユッケ', 'izakaya', '甘辛いタレを絡めた細切り肉にとろりとした卵黄を崩して食べる贅沢', ['sweet_savory', 'rich_fat'], ['とろける', '卵黄', '贅沢'], [65, 50, 25, 25, 60, 88]],
+      ['生ハム', 'izakaya', '程よい塩気と熟成の旨味がワインやビールに寄り添う洋風おつまみ', ['salt_light'], ['塩気', 'ワイン', 'おしゃれ'], [50, 60, 5, 10, 35, 75]],
+      ['チーズ盛り合わせ', 'izakaya', 'カマンベールやブルーチーズなど多彩な熟成のコクを楽しむ一皿', ['cheese_cream', 'rich_fat'], ['濃厚', 'ワイン', 'おしゃれ'], [85, 25, 10, 10, 45, 75]],
+      ['海老のアヒージョ', 'izakaya', 'ニンニクが溶け込んだ熱々オリーブオイルにバゲットを浸すのが至高', ['rich_fat', 'spice_hot'], ['ニンニク', 'オイル', 'バゲット'], [90, 20, 5, 35, 65, 75]],
+      ['フライドポテト', 'izakaya', '揚げたてカリカリ＆ホクホク、テーブルにあれば手が止まらない悪魔', ['salt_light', 'rich_fat'], ['止まらない', 'ジャンク', '王道'], [80, 15, 10, 10, 65, 25]],
+      ['オニオンリング', 'izakaya', '甘い玉ねぎをサクサク衣で揚げたハンバーガーや酒のお供の定番', ['rich_fat'], ['サクサク', '甘い', 'ジャンク'], [75, 20, 35, 10, 55, 35]],
+      ['ガーリックシュリンプ', 'izakaya', '殻ごと香ばしく炒めた海老に濃厚なニンニクバターが絡むハワイアン', ['spice_hot', 'cheese_cream'], ['ニンニク', 'プリプリ', 'ハワイ'], [75, 35, 10, 40, 65, 75]],
+      ['明太だし巻き卵', 'izakaya', 'ふわふわの出汁巻き卵の中にピリ辛の明太子を巻き込んだ居酒屋人気品', ['soy_dashi', 'spice_hot'], ['ピリ辛', 'ふわふわ', '居酒屋'], [50, 65, 15, 40, 50, 60]],
+      ['揚げ出し豆腐', 'izakaya', 'カリッと揚げた豆腐に温かい天つゆと大根おろし・生姜が染みる一皿', ['soy_dashi'], ['出汁', 'ほっこり', '和食'], [45, 75, 15, 10, 50, 45]],
+      ['鶏軟骨の唐揚げ', 'izakaya', 'コリコリした食感としっかりした塩気で無限に飲める居酒屋鉄板おつまみ', ['salt_light', 'rich_fat'], ['コリコリ', 'おつまみ', 'レモン'], [70, 35, 5, 20, 45, 40]],
+      ['焼きししゃも', 'izakaya', 'プチプチした子持ちの食感とほのかな苦味が日本酒に合う素朴な逸品', ['salt_light'], ['香ばしい', 'プチプチ', '定番'], [30, 75, 5, 5, 35, 40]],
+      ['ホッケの開き', 'izakaya', '脂ののった肉厚の身を大根おろしと醤油でほぐしながら食べる幸せ', ['salt_light', 'soy_dashi'], ['肉厚', '居酒屋', '和食'], [45, 75, 5, 5, 65, 55]],
+      ['お刺身盛り合わせ', 'izakaya', 'その日の旬の鮮魚を少しずつ贅沢に味わえる和食居酒屋の花形', ['soy_dashi', 'salt_light'], ['新鮮', '贅沢', '王道'], [30, 90, 5, 20, 60, 90]],
+      ['明太じゃがバター', 'izakaya', 'ホクホクのじゃがいもに溶けたバターと明太子が絡む鉄板の組み合わせ', ['cheese_cream', 'spice_hot'], ['ホクホク', '濃厚', '居酒屋'], [75, 25, 15, 35, 60, 45]],
+      ['いぶりがっこチーズ', 'izakaya', '燻製の香り高い秋田の漬物と濃厚クリームチーズの相性が奇跡的な逸品', ['cheese_cream', 'soy_dashi'], ['燻製', '食感', '珍味'], [60, 50, 10, 5, 30, 65]],
+      ['たたききゅうり', 'izakaya', 'ごま油や塩昆布で和えたパリパリ食感の無限おつまみ', ['salt_light'], ['さっぱり', '食感', '箸休め'], [10, 95, 5, 10, 15, 20]],
+      ['厚切りハムカツ', 'izakaya', 'サクサク衣と厚切りハムの塩気にソースをたっぷりかける昭和の酒場味', ['sweet_savory', 'rich_fat'], ['サクサク', '酒場', '揚げ物'], [80, 15, 15, 5, 65, 35]],
+      ['イカの一夜干し', 'izakaya', '旨味が凝縮された肉厚のイカを七味マヨネーズで味わう酒飲みの友', ['soy_dashi', 'salt_light'], ['香ばしい', 'マヨ七味', '海鮮'], [30, 75, 10, 15, 40, 50]],
+      ['カプレーゼ', 'izakaya', 'フレッシュモッツァレラとトマト、バジルにオリーブオイルを回しかける', ['cheese_cream', 'salt_light'], ['さっぱり', 'おしゃれ', 'ワイン'], [45, 80, 15, 0, 35, 65]],
+      ['砂肝の塩焼き', 'izakaya', '独特のジャキジャキした歯ごたえと塩胡椒がたまらない高タンパクおつまみ', ['salt_light', 'spice_hot'], ['コリコリ', '塩', 'おつまみ'], [35, 70, 0, 25, 45, 45]],
+
+      // 7. スイーツ・洋菓子 (32)
+      ['いちごのショートケーキ', 'sweets', 'ふんわりスポンジと口溶け良い生クリーム、甘酸っぱい苺の王道ケーキ', ['sweet_dessert', 'cheese_cream'], ['王道', '生クリーム', 'いちご'], [65, 35, 90, 0, 55, 85]],
+      ['ベイクドチーズケーキ', 'sweets', 'チーズの濃厚なコクとレモンの爽やかさがしっとり焼かれた定番ケーキ', ['cheese_cream', 'sweet_dessert'], ['濃厚', 'しっとり', '定番'], [75, 35, 80, 0, 55, 75]],
+      ['モンブラン', 'sweets', '香り豊かなマロンクリームと中のサクサクメレンゲ・生クリームの調和', ['sweet_dessert'], ['栗', '秋', '濃厚'], [70, 30, 88, 0, 55, 82]],
+      ['チョコレートケーキ', 'sweets', 'カカオの濃厚な風味と甘さが贅沢に広がるチョコ好きの定番ケーキ', ['sweet_dessert', 'rich_fat'], ['濃厚', 'カカオ', 'ご褒美'], [85, 15, 92, 0, 60, 80]],
+      ['ティラミス', 'sweets', 'エスプレッソのほろ苦さとマスカルポーネのコクが溶け合う大人の味', ['cheese_cream', 'sweet_dessert'], ['ほろ苦', 'マスカルポーネ', '大人'], [75, 30, 75, 0, 50, 78]],
+      ['ミルフィーユ', 'sweets', '幾重ものサクサクパイ生地と濃厚カスタードが重なるエレガントな菓子', ['sweet_dessert', 'cheese_cream'], ['サクサク', 'カスタード', '上品'], [70, 30, 85, 0, 50, 85]],
+      ['シュークリーム', 'sweets', '香ばしいシュー皮の中に溢れんばかりのカスタードが詰まった定番スイーツ', ['sweet_dessert', 'cheese_cream'], ['クリーム', '手軽', '定番'], [65, 35, 85, 0, 45, 50]],
+      ['エクレア', 'sweets', '細長いシュー生地にチョココーティングとクリームが入った片手スイーツ', ['sweet_dessert'], ['チョコ', 'クリーム', '片手'], [70, 30, 88, 0, 45, 55]],
+      ['カスタードプリン', 'sweets', 'なめらかな卵のコクとほろ苦いカラメルソースが織りなす黄金バランス', ['sweet_dessert'], ['なめらか', 'カラメル', '王道'], [55, 50, 85, 0, 40, 55]],
+      ['クレームブリュレ', 'sweets', '表面のパリパリ焦がしキャラメルを割ってとろけるクリームを味わう', ['sweet_dessert', 'cheese_cream'], ['パリパリ', '濃厚', '贅沢'], [80, 25, 90, 0, 45, 82]],
+      ['バニラアイスクリーム', 'sweets', 'バニラビーンズ香る濃厚なミルク感で年中無休で愛される王道アイス', ['sweet_dessert', 'cheese_cream'], ['ひんやり', '定番', '濃厚'], [60, 45, 85, 0, 35, 45]],
+      ['抹茶アイスクリーム', 'sweets', '抹茶の上品な渋みとほろ苦さが甘さを引き締める和洋折衷アイス', ['sweet_dessert'], ['ほろ苦', '和風', 'さっぱり'], [45, 65, 70, 0, 35, 60]],
+      ['チョコミントアイス', 'sweets', '爽やかなミントの清涼感とパリパリチョコが熱狂的なファンを持つ味', ['sweet_dessert', 'salt_light'], ['爽快', '推し強め', '個性派'], [40, 70, 75, 15, 30, 50]],
+      ['ソフトクリーム', 'sweets', '空気を含んだなめらかな舌触りと濃いミルク感がお出かけ先で光る', ['sweet_dessert', 'cheese_cream'], ['ミルク感', 'お出かけ', 'ひんやり'], [65, 40, 85, 0, 40, 55]],
+      ['天然氷のかき氷', 'sweets', 'ふわふわの氷に果実シロップや練乳をかけて味わう夏の風物詩', ['sweet_dessert', 'salt_light'], ['夏', 'さっぱり', 'ひんやり'], [5, 95, 75, 0, 20, 50]],
+      ['フルーツパフェ', 'sweets', 'フルーツ・アイス・クリーム・ソースがグラスに詰まった夢のタワー', ['sweet_dessert'], ['豪華', '夢の詰め合わせ', 'ご褒美'], [70, 30, 92, 0, 70, 92]],
+      ['パンナコッタ', 'sweets', '生クリームを贅沢に使ったぷるんと濃厚でなめらかなイタリアンデザート', ['cheese_cream', 'sweet_dessert'], ['なめらか', 'ミルク', '上品'], [60, 50, 80, 0, 35, 65]],
+      ['杏仁豆腐', 'sweets', 'アーモンドのような爽やかな香りとつるんとした喉越しの中華デザート', ['sweet_dessert', 'salt_light'], ['中華デザート', 'さっぱり', '香り'], [30, 80, 75, 0, 30, 50]],
+      ['タピオカミルクティー', 'sweets', 'もちもち大粒タピオカと濃厚な紅茶ミルクが合わさったデザート飲料', ['sweet_dessert'], ['もちもち', '甘い', 'ドリンク'], [55, 35, 85, 0, 55, 50]],
+      ['マカロン', 'sweets', '外はサクッと中はしっとり、見た目も華やかなフランスの高級焼き菓子', ['sweet_dessert'], ['カラフル', '上品', 'ギフト'], [50, 40, 95, 0, 25, 85]],
+      ['カヌレ', 'sweets', '蜜蝋で焼いたカリッと香ばしい外側とモチッとラム酒香る内側の対比', ['sweet_dessert'], ['カリもち', 'ラム酒', 'おしゃれ'], [60, 35, 82, 0, 40, 80]],
+      ['アップルパイ', 'sweets', 'シナモン香る甘酸っぱいりんご煮をサクサクのパイ生地で包んだ焼き菓子', ['sweet_dessert'], ['シナモン', 'サクサク', '温かい'], [65, 35, 85, 10, 55, 70]],
+      ['スイートポテト', 'sweets', 'さつまいもの自然な甘みとバター・卵黄のコクがほくほく溶け合う', ['sweet_dessert', 'cheese_cream'], ['ほくほく', '秋', '濃厚'], [65, 35, 88, 0, 55, 55]],
+      ['いちごチョコクレープ', 'sweets', 'もちもち生地でたっぷりのホイップクリームとフルーツを巻いた原宿の味', ['sweet_dessert'], ['もちもち', 'クリーム', '原宿'], [70, 25, 90, 0, 60, 60]],
+      ['ジェラート', 'sweets', '素材の味をストレートに凝縮した、さっぱりかつ濃厚なイタリアン氷菓', ['sweet_dessert', 'salt_light'], ['素材感', 'さっぱり', 'イタリアン'], [40, 70, 80, 0, 30, 70]],
+      ['バスクチーズケーキ', 'sweets', '表面を真っ黒に焦がした香ばしさと中心のとろける濃厚チーズが魅力', ['cheese_cream', 'sweet_dessert'], ['とろける', '焦がし', '濃厚'], [85, 25, 80, 0, 55, 82]],
+      ['ガトーショコラ', 'sweets', '小麦粉控えめでチョコレートの濃厚なコクとしっとり感を極めたケーキ', ['sweet_dessert', 'rich_fat'], ['濃厚', 'しっとり', 'カカオ'], [88, 15, 85, 0, 60, 80]],
+      ['フルーツサンド', 'sweets', 'みずみずしい大粒フルーツと軽い生クリームを食パンで挟んだ萌え断', ['sweet_dessert', 'cheese_cream'], ['フルーツ', '生クリーム', '断面'], [55, 55, 85, 0, 60, 75]],
+      ['フィナンシェ', 'sweets', '焦がしバターとアーモンドプードルが香ばしくしっとりしたフランス焼き菓子', ['sweet_dessert', 'cheese_cream'], ['焦がしバター', '焼き菓子', 'ギフト'], [70, 30, 85, 0, 40, 70]],
+      ['ミルクコーヒーゼリー', 'sweets', 'キリッと苦味のあるゼリーに甘いクリームやアイスを乗せる大人の甘味', ['sweet_dessert', 'salt_light'], ['ほろ苦', 'さっぱり', '喫茶店'], [30, 75, 60, 0, 30, 50]],
+      ['生チョコレート', 'sweets', '生クリームを練り込み、口に入れた瞬間にすっと溶ける極上の口どけ', ['sweet_dessert', 'rich_fat'], ['口どけ', '濃厚', '贅沢'], [85, 20, 92, 0, 35, 85]],
+      ['ロールケーキ', 'sweets', 'きめ細かいスポンジでたっぷりの生クリームを巻いたシンプルイズベスト', ['sweet_dessert', 'cheese_cream'], ['ふわふわ', '生クリーム', '定番'], [60, 40, 85, 0, 50, 60]],
+
+      // 8. 和菓子・果物・間食 (32)
+      ['みたらし団子', 'snack', '香ばしく焼いたお団子に甘じょっぱい醤油餡がたっぷり絡む和菓子の定番', ['sweet_savory', 'soy_dashi'], ['甘じょっぱい', 'もちもち', '和菓子'], [30, 60, 75, 0, 45, 40]],
+      ['いちご大福', 'snack', '柔らかい求肥・あんこ・ジューシーな苺が一体となる甘酸っぱい名作', ['sweet_dessert'], ['甘酸っぱい', 'あんこ', 'もちもち'], [30, 65, 85, 0, 45, 70]],
+      ['わらび餅', 'snack', 'ぷるぷる食感の餅に香ばしいきな粉と黒蜜をかけて楽しむ涼やかな和菓子', ['sweet_dessert', 'salt_light'], ['ぷるぷる', 'きなこ', 'さっぱり'], [20, 80, 75, 0, 35, 55]],
+      ['たい焼き', 'snack', 'パリッとした薄皮やもちもち生地の中に熱々のつぶあんがぎっしり', ['sweet_dessert'], ['あんこ', '焼きたて', '手軽'], [40, 45, 85, 0, 55, 40]],
+      ['どら焼き', 'snack', 'はちみつ香るふんわり生地でふっくら炊いた小豆を挟んだ国民的和菓子', ['sweet_dessert'], ['ふわふわ', 'あんこ', '定番'], [35, 50, 85, 0, 50, 45]],
+      ['抹茶パフェ', 'snack', '抹茶アイス・白玉・あんこ・寒天が層をなす和スイーツの最高峰', ['sweet_dessert'], ['和スイーツ', '豪華', 'ほろ苦'], [60, 45, 82, 0, 65, 85]],
+      ['おはぎ', 'snack', '半殺しのもち米を優しい甘さのあんこや香ばしいきな粉で包んだ素朴な味', ['sweet_dessert'], ['あんこ', 'もち米', '素朴'], [30, 60, 80, 0, 60, 45]],
+      ['カステラ', 'snack', '卵の豊かな風味としっとりした生地、底のザラメの食感が魅力の名菓', ['sweet_dessert'], ['しっとり', 'ざらめ', '贈り物'], [45, 45, 88, 0, 45, 65]],
+      ['羊羹', 'snack', '小豆の旨味を寒天でぎゅっと固めた、濃い緑茶に最高に合う伝統菓子', ['sweet_dessert'], ['濃厚あんこ', 'お茶請け', '伝統'], [25, 65, 90, 0, 40, 65]],
+      ['クリームあんみつ', 'snack', '寒天・赤えんどう豆・あんこ・フルーツに黒蜜をかける甘味処の定番', ['sweet_dessert', 'salt_light'], ['黒蜜', '寒天', 'さっぱり'], [20, 80, 80, 0, 40, 65]],
+      ['マンゴー', 'snack', 'とろけるような舌触りと濃厚でトロピカルな甘みが贅沢な南国果実', ['sweet_dessert'], ['トロピカル', '濃厚甘み', '果物'], [25, 75, 92, 0, 30, 85]],
+      ['いちご', 'snack', '真っ赤な見た目と弾ける甘酸っぱさが誰からも愛されるフルーツの王道', ['sweet_dessert', 'salt_light'], ['甘酸っぱい', '可愛い', '果物'], [10, 90, 80, 0, 20, 70]],
+      ['シャインマスカット', 'snack', '種なしで皮ごとパリッと食べられ、芳醇な甘みが広がる高級ぶどう', ['sweet_dessert', 'salt_light'], ['高級', '皮ごと', 'ジューシー'], [10, 92, 88, 0, 25, 95]],
+      ['マスクメロン', 'snack', '網目も美しい芳醇な香りとあふれる甘い果汁が特別な日のデザート', ['sweet_dessert', 'salt_light'], ['高級', 'ジューシー', 'ご褒美'], [15, 90, 90, 0, 30, 95]],
+      ['桃', 'snack', '柔らかい果肉から溢れる上品でみずみずしい果汁が夏を彩る宝石', ['sweet_dessert', 'salt_light'], ['みずみずしい', '香り', '夏'], [10, 92, 88, 0, 25, 85]],
+      ['りんご', 'snack', 'シャキシャキした心地よい歯ごたえと爽やかな甘酸っぱさの日常果物', ['sweet_dessert', 'salt_light'], ['シャキシャキ', '爽やか', '定番'], [5, 95, 75, 0, 25, 35]],
+      ['みかん', 'snack', '手で簡単に剥けて、こたつで何個でも食べてしまう冬のおとも', ['sweet_dessert', 'salt_light'], ['こたつ', '手軽', '甘酸っぱい'], [5, 95, 75, 0, 20, 30]],
+      ['スイカ', 'snack', 'シャリシャリの食感と水分たっぷりの甘さが真夏の暑さを吹き飛ばす', ['sweet_dessert', 'salt_light'], ['夏', 'みずみずしい', '爽快'], [5, 98, 75, 0, 25, 50]],
+      ['ポテトチップス', 'snack', 'パリパリ食感と絶妙な塩気・旨味で一袋すぐ空になる最強スナック', ['salt_light', 'rich_fat'], ['パリパリ', '塩気', 'やみつき'], [80, 10, 5, 15, 50, 20]],
+      ['ポップコーン', 'snack', '映画館の定番、軽い食感と香ばしい香りが楽しいカジュアルスナック', ['salt_light', 'sweet_dessert'], ['映画館', '軽い', 'スナック'], [55, 35, 45, 10, 35, 35]],
+      ['アーモンドチョコ', 'snack', 'パキッと割ってひと息つく、疲れた脳に直撃する日常の甘味ヒーロー', ['sweet_dessert'], ['甘い', 'カカオ', '常備'], [75, 20, 92, 0, 35, 50]],
+      ['ドーナツ', 'snack', 'ふわふわやオールドファッションなど多様な食感と甘いグレーズが魅力', ['sweet_dessert', 'rich_fat'], ['ふわふわ', '甘い', 'カフェ'], [80, 15, 90, 0, 60, 45]],
+      ['チュロス', 'snack', 'テーマパークを思い出す外サク中もち食感とシナモンシュガーの香り', ['sweet_dessert'], ['テーマパーク', 'シナモン', 'サクサク'], [70, 20, 88, 5, 45, 65]],
+      ['ベルギーワッフル', 'snack', 'パールシュガーのカリッとした食感とバター香る生地がカフェに合う', ['sweet_dessert', 'cheese_cream'], ['サクふわ', '甘い', 'カフェ'], [65, 30, 85, 0, 55, 60]],
+      ['バウムクーヘン', 'snack', '年輪のように重なるしっとりした生地と卵・バターの優しい甘さ', ['sweet_dessert', 'cheese_cream'], ['しっとり', '層', 'ギフト'], [60, 35, 85, 0, 45, 65]],
+      ['柿の種', 'snack', '醤油の香ばしさとピリッとした辛さ、甘いピーナッツが無限ループ', ['soy_dashi', 'spice_hot'], ['おつまみ', 'ピリ辛', 'ポリポリ'], [30, 55, 15, 45, 30, 25]],
+      ['ポテトスティック', 'snack', 'カリッサクッの独自食感とチーズやサラダの旨味がクセになるスナック', ['salt_light', 'cheese_cream'], ['食感', '手軽', 'やみつき'], [65, 25, 10, 10, 40, 20]],
+      ['生八ツ橋', 'snack', 'もちもちのニッキ香る生地でつぶあんを包んだ京都みやげの定番', ['sweet_dessert'], ['もちもち', '京都', 'ニッキ'], [20, 70, 82, 5, 40, 55]],
+      ['大学芋', 'snack', '揚げたさつまいもにカリッとした水飴と黒ごまを絡めた秋のおやつ', ['sweet_dessert', 'sweet_savory'], ['ほくほく', '水飴', '秋'], [60, 30, 88, 0, 55, 45]],
+      ['ねっとり焼き芋', 'snack', 'じっくり焼いて蜜が溢れるほど甘くなったさつまいもそのままの贅沢', ['sweet_dessert'], ['ねっとり', '冬', '自然の甘み'], [30, 60, 92, 0, 65, 50]],
+      ['梨', 'snack', 'シャリシャリと瑞々しく爽やかな甘さが喉を潤す秋の代表フルーツ', ['sweet_dessert', 'salt_light'], ['シャリシャリ', '秋', '爽やか'], [5, 98, 80, 0, 20, 55]],
+      ['醤油せんべい', 'snack', 'パリッと焼いたお米に香ばしい醤油が染みたお茶請けの王道', ['soy_dashi'], ['パリパリ', '醤油', '和菓子'], [20, 75, 20, 5, 35, 30]]
+    ];
+
+    const FOODS = RAW_FOODS.map((item, idx) => ({
+      id: idx + 1,
+      name: item[0],
+      catId: item[1],
+      catName: CATEGORIES.find(c => c.id === item[1]).name,
+      desc: item[2],
+      flavorDirs: item[3],
+      tags: item[4],
+      axes: {
+        rich: item[5][0],
+        light: item[5][1],
+        sweet: item[5][2],
+        spicy: item[5][3],
+        hearty: item[5][4],
+        special: item[5][5]
+      }
+    }));
+
+    // =========================================================
+    // 2. THEME & STORAGE KEYS
+    // =========================================================
+    const STORAGE_KEY = 'food_tournament_256_v3';
+    const HISTORY_KEY = 'food_tournament_history_v1';
+    const THEME_KEY = 'food_tournament_theme_v1';
+
+    let selectedSize = 256;
+    let selectedFormat = 'mixed'; // 'mixed' | 'block'
+    let timerEnabled = true;
+    let selectedSeeds = [];
+    let state = null;
+    let radarChartInstance = null;
+    let barChartInstance = null;
+    let overlayTimer = null;
+    let countdownInterval = null;
+    let matchStartTime = 0;
+
+    const views = {
+      start: document.getElementById('view-start'),
+      arena: document.getElementById('view-arena'),
+      result: document.getElementById('view-result'),
+      ranking: document.getElementById('view-ranking')
+    };
+
+    let currentTheme = 'white';
+    function applyTheme(theme) {
+      currentTheme = ['green', 'dark', 'white'].includes(theme) ? theme : 'white';
+      document.documentElement.classList.toggle('dark', currentTheme === 'dark');
+      document.documentElement.classList.toggle('white', currentTheme === 'white');
+      const labels = { green: 'GREEN', dark: 'DARK', white: 'WHITE' };
+      document.getElementById('theme-toggle-btn').textContent = labels[currentTheme];
+      try { localStorage.setItem(THEME_KEY, currentTheme); } catch (e) {}
+      if (!views.result.classList.contains('hidden') && state && state._lastChampion) {
+        renderResult(state._lastChampion, true);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function switchView(name) {
+      if (name !== 'arena') stopCountdown();
+      Object.entries(views).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================
+    // 3. COUNTDOWN TIMER (4.5s Overlapping Circular)
+    // =========================================================
+    let isTimedOut = false;
+    function stopCountdown() {
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+    }
+
+    function setReasonButtonsVisible(visible) {
+      document.getElementById('left-reason-btns').classList.toggle('hidden', !visible);
+      document.getElementById('right-reason-btns').classList.toggle('hidden', !visible);
+    }
+
+    function startCountdown(initialElapsedMs = 0, forceTimedOut = false) {
+      stopCountdown();
+      isTimedOut = false;
+      document.getElementById('timeout-banner').classList.add('hidden');
+      const wrap = document.getElementById('timer-circle-wrap');
+      const bg = document.getElementById('timer-circle-bg');
+      const txt = document.getElementById('timer-text');
+
+      if (!state || !state.timerEnabled) {
+        wrap.classList.add('hidden');
+        setReasonButtonsVisible(true);
+        matchStartTime = Date.now() - initialElapsedMs;
+        return;
+      }
+
+      wrap.classList.remove('hidden');
+      const DURATION = 3500;
+      const CIRC = 213.63;
+      const ring = document.getElementById('timer-ring');
+      const clampedElapsed = Math.max(0, Math.min(DURATION, initialElapsedMs));
+      matchStartTime = Date.now() - clampedElapsed;
+
+      if (forceTimedOut || clampedElapsed >= DURATION) {
+        isTimedOut = true;
+        bg.style.backgroundColor = 'var(--danger)';
+        bg.style.color = '#FFFFFF';
+        ring.style.strokeDashoffset = String(CIRC);
+        txt.className = 'absolute font-display text-xs sm:text-sm font-bold tracking-wider';
+        txt.textContent = 'TIME UP';
+        document.getElementById('timeout-banner').classList.remove('hidden');
+        setReasonButtonsVisible(true);
+        return;
+      }
+
+      bg.style.backgroundColor = '';
+      bg.style.color = '';
+      txt.className = 'absolute font-display text-xl sm:text-2xl font-bold tracking-tight';
+      setReasonButtonsVisible(false);
+
+      const updateTick = () => {
+        const elapsed = Date.now() - matchStartTime;
+        const remain = Math.max(0, DURATION - elapsed);
+        const ratio = remain / DURATION;
+        ring.style.strokeDashoffset = String(CIRC * (1 - ratio));
+        txt.textContent = (remain / 1000).toFixed(1);
+        if (remain <= 0) {
+          stopCountdown();
+          isTimedOut = true;
+          bg.style.backgroundColor = 'var(--danger)';
+          bg.style.color = '#FFFFFF';
+          txt.className = 'absolute font-display text-xs sm:text-sm font-bold tracking-wider';
+          txt.textContent = 'TIME UP';
+          document.getElementById('timeout-banner').classList.remove('hidden');
+          setReasonButtonsVisible(true);
+        }
+      };
+
+      updateTick();
+      countdownInterval = setInterval(updateTick, 50);
+    }
+
+    // =========================================================
+    // 4. TOURNAMENT ENGINE (Mixed & Block Qualifiers -> Cross-Genre)
+    // =========================================================
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function selectBalancedByCategory(size, seedIds) {
+      const perCat = size / CATEGORIES.length;
+      const chosenIds = new Set(seedIds);
+      const byCat = {};
+
+      CATEGORIES.forEach(cat => {
+        byCat[cat.id] = [];
+        seedIds.forEach(id => {
+          const f = FOODS.find(x => x.id === id && x.catId === cat.id);
+          if (f) byCat[cat.id].push(f);
+        });
+        const pool = shuffle(FOODS.filter(f => f.catId === cat.id && !chosenIds.has(f.id)));
+        while (byCat[cat.id].length < perCat && pool.length > 0) {
+          const item = pool.pop();
+          chosenIds.add(item.id);
+          byCat[cat.id].push(item);
+        }
+        // Trim if seeds exceeded perCat
+        if (byCat[cat.id].length > perCat) {
+          byCat[cat.id] = byCat[cat.id].slice(0, perCat);
+        }
+        byCat[cat.id] = shuffle(byCat[cat.id]);
+      });
+      return byCat;
+    }
+
+    function buildPairs(participants) {
+      const pairs = [];
+      for (let i = 0; i < participants.length; i += 2) {
+        pairs.push([participants[i], participants[i + 1]]);
+      }
+      return pairs;
+    }
+
+    function getStageLabel() {
+      if (state.format === 'block' && state.phase === 'block') {
+        const cat = CATEGORIES[state.blockIdx];
+        const r = state.roundParticipantsCount === 2 ? 'FINAL' : `BEST ${state.roundParticipantsCount}`;
+        return `${cat.name} / ${r}`;
+      }
+      const prefix = state.format === 'block' ? 'ALL-STAR ' : '';
+      if (state.roundParticipantsCount === 2) return `${prefix}FINAL`;
+      if (state.roundParticipantsCount === 4) return `${prefix}SEMI-FINAL`;
+      return `${prefix}BEST ${state.roundParticipantsCount}`;
+    }
+
+    function showRoundTransition(kicker, title, sub, onDone) {
+      stopCountdown();
+      const overlay = document.getElementById('round-overlay');
+      const inner = document.getElementById('round-overlay-inner');
+      document.getElementById('overlay-kicker').textContent = kicker;
+      document.getElementById('overlay-title').textContent = title;
+      document.getElementById('overlay-sub').textContent = sub;
+
+      overlay.classList.remove('hidden');
+      inner.classList.remove('stage-anim');
+      void inner.offsetWidth;
+      inner.classList.add('stage-anim');
+
+      clearTimeout(overlayTimer);
+      const finish = () => {
+        overlay.classList.add('hidden');
+        if (onDone) onDone();
+      };
+      overlay._onDone = finish;
+      overlayTimer = setTimeout(finish, 1200);
+    }
+
+    function startNewTournament(size, format, timerOn, seeds) {
+      const byCat = selectBalancedByCategory(size, seeds);
+
+      if (format === 'block') {
+        // Total matches: 8 blocks * (perCat - 1) + 15 (All-Star Best 16)
+        const perCat = size / 8;
+        const totalMatches = 8 * (perCat - 1) + 15;
+        const firstCat = CATEGORIES[0];
+        const firstParticipants = byCat[firstCat.id];
+        state = {
+          size,
+          format: 'block',
+          timerEnabled: timerOn,
+          byCat,
+          phase: 'block', // 'block' | 'allstar'
+          blockIdx: 0,
+          blockReps: [], // { catName, first, second }
+          totalMatches,
+          completedMatches: 0,
+          roundParticipantsCount: firstParticipants.length,
+          currentMatches: buildPairs(firstParticipants),
+          matchIndex: 0,
+          nextRoundPool: [],
+          history: [],
+          semifinalLosers: [],
+          runnerUp: null
+        };
+        saveState();
+        renderArena();
+        switchView('arena');
+        showRoundTransition('BLOCK A QUALIFIER', firstCat.name, `上位2品が異種格闘技戦へ進出（全${perCat}品）`, () => startCountdown());
+      } else {
+        const allParticipants = shuffle(Object.values(byCat).flat());
+        state = {
+          size,
+          format: 'mixed',
+          timerEnabled: timerOn,
+          phase: 'mixed',
+          totalMatches: allParticipants.length - 1,
+          completedMatches: 0,
+          roundParticipantsCount: allParticipants.length,
+          currentMatches: buildPairs(allParticipants),
+          matchIndex: 0,
+          nextRoundPool: [],
+          history: [],
+          semifinalLosers: [],
+          runnerUp: null
+        };
+        saveState();
+        renderArena();
+        switchView('arena');
+        showRoundTransition('TOURNAMENT START', `BEST ${allParticipants.length}`, `${allParticipants.length}品目による勝ち抜き戦スタート`, () => startCountdown());
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function clearSavedState() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.currentMatches && parsed.completedMatches < parsed.totalMatches) return parsed;
+      } catch (e) {}
+      return null;
+    }
+
+    // outcome: 'normal' | 'close' | 'meh'
+    function recordChoice(side, outcome, isTimeout = false) {
+      if (!state) return;
+      stopCountdown();
+      
+      const pair = state.currentMatches[state.matchIndex];
+      if (!pair) return;
+
+      const rawElapsed = Math.max(0, Date.now() - matchStartTime);
+      const reactionMs = Math.min(10000, rawElapsed);
+      const actualSide = side === 'random' ? (Math.random() < 0.5 ? 'left' : 'right') : side;
+      const winner = actualSide === 'left' ? pair[0] : pair[1];
+      const loser = actualSide === 'left' ? pair[1] : pair[0];
+      const stageLabel = getStageLabel();
+
+      const snapshot = {
+        phase: state.phase,
+        blockIdx: state.blockIdx,
+        blockReps: state.blockReps ? [...state.blockReps] : [],
+        completedMatches: state.completedMatches,
+        roundParticipantsCount: state.roundParticipantsCount,
+        currentMatches: state.currentMatches,
+        matchIndex: state.matchIndex,
+        nextRoundPool: [...state.nextRoundPool],
+        semifinalLosers: [...state.semifinalLosers],
+        runnerUp: state.runnerUp,
+        elapsedMs: rawElapsed,
+        wasTimedOut: isTimedOut
+      };
+
+      state.history.push({ winner, loser, roundLabel: stageLabel, outcome, isTimeout, reactionMs, snapshot });
+
+      if (state.phase !== 'block') {
+        if (state.roundParticipantsCount === 4) state.semifinalLosers.push(loser);
+        else if (state.roundParticipantsCount === 2) state.runnerUp = loser;
+      }
+
+      state.nextRoundPool.push(winner);
+      state.completedMatches += 1;
+      state.matchIndex += 1;
+
+      // End of current round?
+      if (state.matchIndex >= state.currentMatches.length) {
+        // Block Final just finished?
+        if (state.format === 'block' && state.phase === 'block' && state.roundParticipantsCount === 2) {
+          const cat = CATEGORIES[state.blockIdx];
+          state.blockReps.push({ catName: cat.name, first: winner, second: loser });
+          state.blockIdx += 1;
+
+          if (state.blockIdx < CATEGORIES.length) {
+            const nextCat = CATEGORIES[state.blockIdx];
+            const nextParts = state.byCat[nextCat.id];
+            state.roundParticipantsCount = nextParts.length;
+            state.currentMatches = buildPairs(nextParts);
+            state.matchIndex = 0;
+            state.nextRoundPool = [];
+            saveState();
+            renderArena();
+            showRoundTransition(`BLOCK ${String.fromCharCode(65 + state.blockIdx)}`, nextCat.name, `上位2品が異種格闘技戦へ進出`, () => startCountdown());
+            return;
+          } else {
+            // Transition to All-Star Best 16! Seed #1 vs another block's #2
+            state.phase = 'allstar';
+            const reps = state.blockReps;
+            const seeded16 = [];
+            for (let i = 0; i < 8; i++) {
+              const oppIdx = (i + 4) % 8;
+              seeded16.push(reps[i].first, reps[oppIdx].second);
+            }
+            state.roundParticipantsCount = 16;
+            state.currentMatches = buildPairs(seeded16);
+            state.matchIndex = 0;
+            state.nextRoundPool = [];
+            saveState();
+            renderArena();
+            showRoundTransition('CROSS-GENRE STAGE', 'ALL-STAR BEST 16', '各ジャンルNo.1 & No.2 による異種格闘技戦が開幕！', () => startCountdown());
+            return;
+          }
+        }
+
+        // Tournament complete?
+        if (state.nextRoundPool.length === 1) {
+          clearSavedState();
+          const champion = state.nextRoundPool[0];
+          state._lastChampion = champion;
+          saveHistoryEntry(champion);
+          renderResult(champion);
+          switchView('result');
+          return;
+        }
+
+        // Advance to next round within current phase
+        const nextParticipants = state.nextRoundPool;
+        state.roundParticipantsCount = nextParticipants.length;
+        state.currentMatches = buildPairs(nextParticipants);
+        state.matchIndex = 0;
+        state.nextRoundPool = [];
+        saveState();
+        renderArena();
+        showRoundTransition('NEXT STAGE', getStageLabel(), `勝ち残った${nextParticipants.length}品目によるステージへ`, () => startCountdown());
+        return;
+      }
+
+      saveState();
+      renderArena();
+      startCountdown();
+    }
+
+    function undoLastMatch() {
+      if (!state || state.history.length === 0) return;
+      stopCountdown();
+      const last = state.history.pop();
+      const s = last.snapshot;
+      state.phase = s.phase;
+      state.blockIdx = s.blockIdx;
+      state.blockReps = s.blockReps;
+      state.completedMatches = s.completedMatches;
+      state.roundParticipantsCount = s.roundParticipantsCount;
+      state.currentMatches = s.currentMatches;
+      state.matchIndex = s.matchIndex;
+      state.nextRoundPool = s.nextRoundPool;
+      state.semifinalLosers = s.semifinalLosers;
+      state.runnerUp = s.runnerUp;
+      saveState();
+      renderArena();
+      startCountdown(s.elapsedMs || 0, Boolean(s.wasTimedOut));
+    }
+
+    // =========================================================
+    // 5. ARENA RENDERING
+    // =========================================================
+    function renderArena() {
+      const pair = state.currentMatches[state.matchIndex];
+      const [left, right] = pair;
+
+      const stageLabel = getStageLabel();
+      const matchNumInRound = state.matchIndex + 1;
+      const totalInRound = state.currentMatches.length;
+
+      document.getElementById('round-badge').textContent = stageLabel;
+      document.getElementById('match-counter').innerHTML = `MATCH ${matchNumInRound} <span class="text-xs font-medium t-muted">/ ${totalInRound} (TOTAL ${state.completedMatches + 1}/${state.totalMatches})</span>`;
+      const pct = Math.round((state.completedMatches / state.totalMatches) * 100);
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('undo-btn').disabled = state.history.length === 0;
+
+      document.getElementById('left-category').textContent = left.catName;
+      document.getElementById('left-name').textContent = left.name;
+      document.getElementById('left-desc').textContent = left.desc;
+      document.getElementById('left-tags').innerHTML = left.tags
+        .map(t => `<span class="px-2 py-0.5 rounded t-sub t-muted text-[10px] font-medium">#${t}</span>`)
+        .join('');
+
+      document.getElementById('right-category').textContent = right.catName;
+      document.getElementById('right-name').textContent = right.name;
+      document.getElementById('right-desc').textContent = right.desc;
+      document.getElementById('right-tags').innerHTML = right.tags
+        .map(t => `<span class="px-2 py-0.5 rounded t-sub t-muted text-[10px] font-medium">#${t}</span>`)
+        .join('');
+    }
+
+    // =========================================================
+    // 6. ANALYTICS, LONG-FORM REPORT & RECOMMENDATIONS
+    // =========================================================
+    function computeAnalytics(history) {
+      const axisKeys = ['rich', 'light', 'sweet', 'spicy', 'hearty', 'special'];
+      const axisLabels = {
+        rich: 'こってり・濃厚',
+        light: 'あっさり・繊細',
+        sweet: '甘み・スイーツ',
+        spicy: '辛み・刺激',
+        hearty: 'ガッツリ満足感',
+        special: '特別感・ご褒美'
+      };
+
+      const sums = { rich: 0, light: 0, sweet: 0, spicy: 0, hearty: 0, special: 0 };
+      const counts = { rich: 0, light: 0, sweet: 0, spicy: 0, hearty: 0, special: 0 };
+      const catStats = {};
+      CATEGORIES.forEach(c => {
+        catStats[c.id] = { id: c.id, name: c.name, wins: 0, games: 0, mehs: 0 };
+      });
+      const flavorStats = {};
+      Object.entries(FLAVOR_DIRS).forEach(([k, label]) => {
+        flavorStats[k] = { id: k, label, appearances: 0, wins: 0 };
+      });
+
+      const closeBouts = [];
+      const mehPairs = [];
+      let totalReactionMs = 0;
+      let timeoutCount = 0;
+
+      let fastest = null;
+      let slowest = null;
+
+      history.forEach((h, idx) => {
+        const ms = h.reactionMs || 1500;
+        const speedBonus = ms <= 1500 ? 1.2 : 1.0;
+        const roundWeight = (1 + (idx / Math.max(1, history.length)) * 0.7) * speedBonus;
+        totalReactionMs += ms;
+        if (h.isTimeout) timeoutCount += 1;
+        if (!fastest || ms < fastest.ms) fastest = { ms, h };
+        if (!slowest || ms > slowest.ms) slowest = { ms, h };
+
+        if (h.outcome === 'meh') {
+          catStats[h.winner.catId].games += 1;
+          catStats[h.loser.catId].games += 1;
+          catStats[h.winner.catId].mehs += 1;
+          catStats[h.loser.catId].mehs += 1;
+          mehPairs.push(h);
+          [h.winner, h.loser].forEach(f => {
+            f.flavorDirs.forEach(fd => { flavorStats[fd].appearances += 1; });
+          });
+          return;
+        }
+
+        const isClose = h.outcome === 'close';
+        if (isClose) closeBouts.push(h);
+
+        catStats[h.winner.catId].wins += 1;
+        catStats[h.winner.catId].games += 1;
+        catStats[h.loser.catId].games += 1;
+
+        axisKeys.forEach(k => {
+          const val = isClose
+            ? h.winner.axes[k] * 0.6 + h.loser.axes[k] * 0.4
+            : Math.max(0, Math.min(100, h.winner.axes[k] + (h.winner.axes[k] - h.loser.axes[k]) * 0.35));
+          sums[k] += val * roundWeight;
+          counts[k] += roundWeight;
+        });
+
+        h.winner.flavorDirs.forEach(fd => {
+          flavorStats[fd].appearances += 1;
+          flavorStats[fd].wins += 1;
+        });
+        h.loser.flavorDirs.forEach(fd => {
+          flavorStats[fd].appearances += 1;
+          if (isClose) flavorStats[fd].wins += 0.6;
+        });
+      });
+
+      const axes = {};
+      axisKeys.forEach(k => {
+        axes[k] = counts[k] > 0 ? Math.round(sums[k] / counts[k]) : 50;
+      });
+
+      const flavorRanking = Object.values(flavorStats)
+        .filter(f => f.appearances > 0)
+        .map(f => ({ ...f, affinity: Math.max(0, Math.min(100, Math.round((f.wins / f.appearances) * 100))) }))
+        .sort((a, b) => b.affinity - a.affinity || b.wins - a.wins);
+
+      const catRanking = Object.values(catStats)
+        .filter(c => c.games > 0)
+        .map(c => ({ ...c, rate: Math.round((c.wins / c.games) * 100) }))
+        .sort((a, b) => b.rate - a.rate || b.wins - a.wins);
+
+      const avgSec = history.length > 0 ? (totalReactionMs / history.length / 1000).toFixed(2) : '0.00';
+
+      return { axes, axisLabels, catRanking, flavorRanking, closeBouts, mehPairs, avgSec, timeoutCount, fastest, slowest };
+    }
+
+    const ARCHETYPES = [
+      {
+        code: 'NA',
+        title: 'NOODLE ADDICT TYPE',
+        short: '麺道楽の啜りマスター',
+        desc: '【麺道楽の啜りマスター】ラーメン・うどん・パスタなど麺類への愛が圧倒的。スープのコクや麺のコシに幸福を見出す生粋の麺好きです。',
+        bestMatch: { code: 'CK', type: 'CARNIVORE KING TYPE', reason: 'ガッツリ系同士でお互いの推し店を巡り合える最高の相性。締めのラーメンまで気が合います。' },
+        worstMatch: { code: 'US', type: 'UMAMI SEEKER TYPE', reason: '濃厚なスープや油分を好むあなたに対し、あっさり和食派とは外食の店選びで衝突しがち。' }
+      },
+      {
+        code: 'CK',
+        title: 'CARNIVORE KING TYPE',
+        short: '肉塊至上主義の肉食獣',
+        desc: '【肉塊至上主義の肉食獣】焼肉・ステーキ・揚げ物など、肉本来の力強い旨味と脂の甘みを何より愛するエネルギッシュな美食家です。',
+        bestMatch: { code: 'IG', type: 'IZAKAYA GOURMET TYPE', reason: '焼き鳥や肉おつまみをシェアしながらワイワイ楽しめる、食事のテンポが完璧に合う相手です。' },
+        worstMatch: { code: 'WF', type: 'WAGASHI & FRUITIST TYPE', reason: '食事のメインに肉を求めるあなたと、軽食や甘味で満足する相手とは空腹時の温度差が出ます。' }
+      },
+      {
+        code: 'IG',
+        title: 'IZAKAYA GOURMET TYPE',
+        short: '酒と肴の粋な通人',
+        desc: '【酒と肴の粋な通人】一皿のボリュームよりも、つまみながら少しずつ多彩な味を楽しむ「呑んべえ気質」の大人な味覚の持ち主です。',
+        bestMatch: { code: 'US', type: 'UMAMI SEEKER TYPE', reason: '刺身や出汁料理など素材の良さを分かち合える、静かで贅沢な食卓を囲める相性です。' },
+        worstMatch: { code: 'SC', type: 'SWEET CURATOR TYPE', reason: '塩気や珍味を愛するあなたと、スイーツ中心の相手では店のジャンル選びで迷いがち。' }
+      },
+      {
+        code: 'WF',
+        title: 'WAGASHI & FRUITIST TYPE',
+        short: '四季を愛でる和甘味・果実派',
+        desc: '【四季を愛でる和甘味・果実派】あんこの優しい甘さや旬のフルーツの瑞々しさ、手軽な間食に心が癒やされるナチュラルな感性派です。',
+        bestMatch: { code: 'US', type: 'UMAMI SEEKER TYPE', reason: '繊細な甘味と和の出汁を大切にする感覚が近く、カフェや和食店で穏やかな時間を共有できます。' },
+        worstMatch: { code: 'SH', type: 'SPICE HUNTER TYPE', reason: '刺激的な激辛・ニンニク系を好む相手とは、食後の満足感の方向性が真逆になりがちです。' }
+      },
+      {
+        code: 'CC',
+        title: 'CHEESE & CREAM TYPE',
+        short: '濃厚チーズ＆バター信者',
+        desc: '【濃厚チーズ＆バター信者】とろけるチーズやホワイトソース、バターの芳醇なコクに抗えない、まろやか濃厚グルメの熱狂的ファンです。',
+        bestMatch: { code: 'SC', type: 'SWEET CURATOR TYPE', reason: 'チーズケーキやクリーム系スイーツなど、濃厚でリッチな味覚の好みが重なりやすく相性抜群。' },
+        worstMatch: { code: 'US', type: 'UMAMI SEEKER TYPE', reason: '乳製品のコクを求めるあなたと、油分控えめな和食派ではメニューの折り合いがつきにくいです。' }
+      },
+      {
+        code: 'SH',
+        title: 'SPICE HUNTER TYPE',
+        short: '刺激と香りのスパイス派',
+        desc: '【刺激と香りのスパイスハンター】唐辛子や山椒、ニンニク、ハーブの効いたパンチある味わいに本能が刺激される冒険家タイプです。',
+        bestMatch: { code: 'CE', type: 'CHINESE & ETHNIC TYPE', reason: '香味油やスパイスが織りなす奥深い刺激を一緒に開拓できる最高の相性です。' },
+        worstMatch: { code: 'WF', type: 'WAGASHI & FRUITIST TYPE', reason: '強いスパイスや辛味を求めるあなたと、優しい甘味を好む相手は同じ料理をシェアしにくいです。' }
+      },
+      {
+        code: 'SC',
+        title: 'SWEET CURATOR TYPE',
+        short: '幸福追求の甘味キュレーター',
+        desc: '【幸福追求の甘味キュレーター】ケーキやパフェ、焼き菓子など日常を彩る甘いご褒美に目がない、幸福感重視のスイーツ通です。',
+        bestMatch: { code: 'CC', type: 'CHEESE & CREAM TYPE', reason: 'カフェ巡りやスイーツビュッフェで同じメニューを見て盛り上がれる最高のパートナーです。' },
+        worstMatch: { code: 'IG', type: 'IZAKAYA GOURMET TYPE', reason: '甘いデザートが主役のあなたと、おつまみ・塩気派とは「今食べたいもの」がすれ違いがち。' }
+      },
+      {
+        code: 'MA',
+        title: 'MAESTRO TYPE',
+        short: '背徳の濃厚マエストロ',
+        desc: '【背徳の濃厚マエストロ】コクと脂の旨味、そして確かな食べ応えを何より愛するタイプ。一口目のインパクトと満腹感を重視する直感派です。',
+        bestMatch: { code: 'CJ', type: 'CASUAL JUNKIE TYPE', reason: 'カロリーや理屈を忘れて「今いちばん旨いもの」を全力で楽しめる無敵のコンビです。' },
+        worstMatch: { code: 'US', type: 'UMAMI SEEKER TYPE', reason: '重厚な満足感を求めるあなたに対し、軽やかさ重視の相手とは食事量のギャップが出ます。' }
+      },
+      {
+        code: 'CJ',
+        title: 'CASUAL JUNKIE TYPE',
+        short: '背徳B級グルメハンター',
+        desc: '【背徳B級グルメハンター】高級店よりも、ハンバーガーや粉もの、丼ものなど気取らずガッツリ食べられる日常の最強グルメを愛しています。',
+        bestMatch: { code: 'NA', type: 'NOODLE ADDICT TYPE', reason: '安くて旨い名店や屋台・B級グルメの開拓で、気兼ねなく盛り上がれる相性です。' },
+        worstMatch: { code: 'CN', type: 'CONNOISSEUR TYPE', reason: '気軽さ・コスパを愛するあなたと、特別感・高級志向の相手では店の雰囲気選びで差が出ます。' }
+      },
+      {
+        code: 'US',
+        title: 'UMAMI SEEKER TYPE',
+        short: '出汁と素材の求道者',
+        desc: '【出汁と素材の求道者】過度な味付けよりも、出汁の奥行きや素材の鮮度・繊細さを見抜く洗練された舌の持ち主。毎日でも飽きない本質派です。',
+        bestMatch: { code: 'WM', type: 'WASHOKU MASTER TYPE', reason: '旬の食材や出汁・米の旨さを静かに味わう、日本人の原点ともいえる穏やかな相性です。' },
+        worstMatch: { code: 'MA', type: 'MAESTRO TYPE', reason: '繊細な薄味を好むあなたにとって、こってり濃厚派の店選びは少し重たく感じがちです。' }
+      },
+      {
+        code: 'CN',
+        title: 'CONNOISSEUR TYPE',
+        short: '非日常を愛する美食家',
+        desc: '【非日常を愛する美食コンシェルジュ】「どうせ食べるなら記憶に残る特別な一皿を」という審美眼の持ち主。ご褒美感や完成度の高さを選び抜きます。',
+        bestMatch: { code: 'WS', type: 'WESTERN SAVOR TYPE', reason: 'コース料理やビストロなど、洗練された空間と一皿の完成度を共に楽しめる理想の相手です。' },
+        worstMatch: { code: 'CJ', type: 'CASUAL JUNKIE TYPE', reason: '雰囲気や特別感を大切にするあなたと、手軽さ重視の相手では食事の目的がズレやすいです。' }
+      },
+      {
+        code: 'WM',
+        title: 'WASHOKU MASTER TYPE',
+        short: '伝統と米の和食マイスター',
+        desc: '【伝統と米の和食マイスター】寿司・丼もの・焼き魚・味噌汁など、日本の食文化が誇る米と和の調和に無上の安らぎを感じる正統派です。',
+        bestMatch: { code: 'US', type: 'UMAMI SEEKER TYPE', reason: '季節の移ろいや出汁の香りを大切にする価値観が一致し、どんな和食店でも心から楽しめます。' },
+        worstMatch: { code: 'CC', type: 'CHEESE & CREAM TYPE', reason: '和の滋味を愛するあなたと、乳製品・洋風の濃厚さを求める相手とは好みが分かれがち。' }
+      },
+      {
+        code: 'WS',
+        title: 'WESTERN SAVOR TYPE',
+        short: '洋食＆パンの王道グルメ',
+        desc: '【洋食＆パンの王道グルメ】ハンバーグ・オムライス・パスタ・パンなど、老若男女に愛される王道洋食のワクワク感を大切にするモダン派です。',
+        bestMatch: { code: 'CN', type: 'CONNOISSEUR TYPE', reason: '町の洋食名店からホテルのビストロまで、上品かつ満足度の高い食体験を共有できます。' },
+        worstMatch: { code: 'IG', type: 'IZAKAYA GOURMET TYPE', reason: 'メインディッシュとパン・パスタを楽しむあなたと、ちびちび飲む居酒屋派ではペースが異なります。' }
+      },
+      {
+        code: 'CE',
+        title: 'CHINESE & ETHNIC TYPE',
+        short: '中華・エスニックの探検家',
+        desc: '【中華・エスニックの旨味探検家】町中華の火力が生む香ばしさからアジアン料理の奥深いハーブ・調味料まで、異国の旨味に惹かれる通です。',
+        bestMatch: { code: 'SH', type: 'SPICE HUNTER TYPE', reason: 'スパイスや香味調味料の効いた本格料理をシェアして食べ尽くせる、刺激的なコンビです。' },
+        worstMatch: { code: 'WF', type: 'WAGASHI & FRUITIST TYPE', reason: '油と香辛料のライブ感を求めるあなたと、穏やかな和甘味派とは対照的な嗜好です。' }
+      },
+      {
+        code: 'BG',
+        title: 'BOLD GARLIC & SAUCE TYPE',
+        short: 'にんにく・甘辛ダレ信者',
+        desc: '【にんにく・甘辛ダレ信者】背脂・ニンニク・濃厚ソース・照り焼きなど、脳にガツンと響くやみつき調味料の魔力を愛してやまない熱狂派です。',
+        bestMatch: { code: 'MA', type: 'MAESTRO TYPE', reason: '一口目の破壊力と中毒性を何より愛する同士、背徳グルメ巡りで最高の盛り上がりを生みます。' },
+        worstMatch: { code: 'US', type: 'UMAMI SEEKER TYPE', reason: 'パンチの効いた濃い味付けを好むあなたに対し、薄味派とは味の濃さの基準が大きく異なります。' }
+      },
+      {
+        code: 'AR',
+        title: 'ALL-ROUNDER TYPE',
+        short: '自在のグルメ・オールラウンダー',
+        desc: '【自在のグルメ・オールラウンダー】和洋中から軽食・スイーツまで偏りなく楽しめる柔軟な美食家。コンディションに合わせて最適な一皿を選べる希少なバランス型です。',
+        bestMatch: { code: 'CN', type: 'CONNOISSEUR TYPE', reason: 'どんなジャンルの提案にも柔軟に乗れるため、こだわり派の相手にとって最高の食のパートナーです。' },
+        worstMatch: { code: 'SH', type: 'SPICE HUNTER TYPE', reason: 'バランス重視のあなたに対し、極端な激辛・刺激を求める相手とは辛さ耐性で差が出ることがあります。' }
+      }
+    ];
+
+    function determineArchetype(axes, champion, catRanking, flavorRanking) {
+      const topCat = catRanking[0]?.id || champion.catId;
+      const topCatRate = catRanking[0]?.rate || 0;
+      const topFlavor = flavorRanking[0]?.id;
+      const byCode = (c) => ARCHETYPES.find(a => a.code === c);
+
+      // 1. Strong category specialists first
+      if (topCat === 'noodles' && topCatRate >= 58) return byCode('NA');
+      if (topCat === 'meat' && topCatRate >= 58) return byCode('CK');
+      if (topCat === 'izakaya' && topCatRate >= 55) return byCode('IG');
+      if (topCat === 'snack' && topCatRate >= 55) return byCode('WF');
+
+      // 2. Strong flavor / axis spikes
+      if (topFlavor === 'cheese_cream' && axes.rich >= 58) return byCode('CC');
+      if (axes.spicy >= 45 || topFlavor === 'spice_hot') return byCode('SH');
+      if (axes.sweet >= 58 || (topCat === 'sweets' && topCatRate >= 54) || topFlavor === 'sweet_dessert') return byCode('SC');
+      if (axes.rich >= 64 && axes.hearty >= 64) return byCode('MA');
+      if (axes.rich >= 56 && axes.special <= 54) return byCode('CJ');
+      if (axes.light >= 58 && axes.rich <= 58) return byCode('US');
+      if (axes.special >= 62) return byCode('CN');
+
+      // 3. Remaining category / flavor inclinations (so AR only triggers for truly balanced profiles)
+      if (topCat === 'washoku' && topCatRate >= 54) return byCode('WM');
+      if (topCat === 'western' && topCatRate >= 54) return byCode('WS');
+      if (topCat === 'chinese_ethnic' && topCatRate >= 54) return byCode('CE');
+      if (topFlavor === 'garlic_rich' || topFlavor === 'sweet_savory' || axes.hearty >= 60) return byCode('BG');
+
+      // 4. Only genuinely balanced profiles get ALL-ROUNDER TYPE; otherwise follow champion's dominant trait
+      const vals = [axes.rich, axes.light, axes.sweet, axes.spicy, axes.hearty, axes.special];
+      const spread = Math.max(...vals) - Math.min(...vals);
+      if (spread <= 18 && topCatRate < 54) return byCode('AR');
+
+      if (champion.catId === 'noodles') return byCode('NA');
+      if (champion.catId === 'meat') return byCode('CK');
+      if (champion.catId === 'izakaya') return byCode('IG');
+      if (champion.catId === 'snack') return byCode('WF');
+      if (champion.catId === 'sweets') return byCode('SC');
+      if (champion.catId === 'washoku') return byCode('WM');
+      if (champion.catId === 'western') return byCode('WS');
+      if (champion.catId === 'chinese_ethnic') return byCode('CE');
+      return byCode('AR');
+    }
+
+    function findHiddenGems(champion, runnerUp, axes, history) {
+      const topIds = new Set([champion.id, runnerUp?.id]);
+      const axisKeys = ['rich', 'light', 'sweet', 'spicy', 'hearty', 'special'];
+      // Find foods that lost early or didn't win, but match user's final 6-axis profile closely
+      const scored = FOODS.filter(f => !topIds.has(f.id)).map(f => {
+        let dist = 0;
+        axisKeys.forEach(k => { dist += Math.pow(f.axes[k] - axes[k], 2); });
+        return { food: f, dist };
+      });
+      scored.sort((a, b) => a.dist - b.dist);
+      return scored.slice(0, 3).map(x => x.food);
+    }
+
+    function buildLongReport(champion, runnerUp, analytics, archetype, meta) {
+      const { axes, catRanking, flavorRanking, closeBouts, mehPairs, avgSec, timeoutCount, fastest, slowest } = analytics;
+      const hist = meta.history || [];
+      const topCat = catRanking[0];
+      const secondCat = catRanking[1];
+      const lowCat = catRanking[catRanking.length - 1];
+      const topFlavor = flavorRanking[0];
+      const secondFlavor = flavorRanking[1];
+      const lowFlavor = flavorRanking[flavorRanking.length - 1];
+
+      // Extract concrete match stories from actual history
+      const champMatches = hist.filter(h => h.winner.id === champion.id);
+      const champVictims = champMatches.map(h => h.loser.name);
+      const champFastest = champMatches.length
+        ? champMatches.reduce((a, b) => (a.reactionMs < b.reactionMs ? a : b))
+        : null;
+      const champSlowest = champMatches.length
+        ? champMatches.reduce((a, b) => (a.reactionMs > b.reactionMs ? a : b))
+        : null;
+
+      // Early vs Late round category shift
+      const half = Math.max(1, Math.floor(hist.length / 2));
+      const earlyWins = {};
+      const lateWins = {};
+      hist.slice(0, half).forEach(h => {
+        if (h.outcome !== 'meh') earlyWins[h.winner.catName] = (earlyWins[h.winner.catName] || 0) + 1;
+      });
+      hist.slice(half).forEach(h => {
+        if (h.outcome !== 'meh') lateWins[h.winner.catName] = (lateWins[h.winner.catName] || 0) + 1;
+      });
+      const lateTopCat = Object.entries(lateWins).sort((a, b) => b[1] - a[1])[0]?.[0];
+
+      // Specific early-exit foods from low-performing category
+      const lowCatLosers = lowCat
+        ? [...new Set(hist.filter(h => h.loser.catId === lowCat.id).map(h => h.loser.name))].slice(0, 3)
+        : [];
+      const topCatWinners = topCat
+        ? [...new Set(hist.filter(h => h.winner.catId === topCat.id && h.outcome !== 'meh').map(h => h.winner.name))].slice(0, 3)
+        : [];
+
+      // Instant decisions (< 1.2s)
+      const instantMatches = hist.filter(h => h.reactionMs <= 1200 && h.outcome !== 'meh');
+      const instantNames = [...new Set(instantMatches.map(h => h.winner.name))].slice(0, 3);
+
+      // Upset / early-lost food that matched user's axes well
+      const axisKeys = ['rich', 'light', 'sweet', 'spicy', 'hearty', 'special'];
+      const earlyLosers = hist.slice(0, half).map(h => h.loser).filter(f => f.id !== champion.id && f.id !== runnerUp?.id);
+      const bestEarlyLoser = earlyLosers
+        .map(f => ({ f, d: axisKeys.reduce((acc, k) => acc + Math.abs(f.axes[k] - axes[k]), 0) }))
+        .sort((a, b) => a.d - b.d)[0]?.f;
+      const bestEarlyLoserMatch = bestEarlyLoser ? hist.find(h => h.loser.id === bestEarlyLoser.id) : null;
+
+      const paragraphs = [];
+
+      // P1: Specific Championship Run
+      let p1 = `全${meta.totalMatches}試合を戦い抜いて頂点に立ったのは「${champion.name}」でした。`;
+      if (champVictims.length >= 2) {
+        const midVictims = champVictims.slice(0, -1).map(n => `「${n}」`).join('、');
+        p1 += `勝ち上がりの軌跡を見ると、${midVictims}を順に下し、${runnerUp ? `決勝では「${runnerUp.name}」との一騎打ちを制して` : '最後まで勝ち残って'}戴冠しています。`;
+      }
+      if (champFastest && champSlowest && champFastest !== champSlowest) {
+        p1 += `特に「${champFastest.loser.name}」戦は${(champFastest.reactionMs / 1000).toFixed(2)}秒という迷いのない判断で突破した一方、「${champSlowest.loser.name}」戦では${(champSlowest.reactionMs / 1000).toFixed(2)}秒と最も時間をかけて吟味しており、同じ王者でも相手によって葛藤の深さがまったく異なっていたことがわかります。`;
+      }
+      paragraphs.push(p1);
+
+      // P2: Concrete Category Contrast + Early vs Late Shift
+      if (topCat && lowCat && topCat.id !== lowCat.id) {
+        let p2 = `ジャンル別のデータでは、「${topCat.name}」（勝率${topCat.rate}%）が${topCatWinners.length ? topCatWinners.map(n => `「${n}」`).join('・') + 'らの活躍で' : ''}圧倒的な強さを見せた一方、意外にも「${lowCat.name}」（勝率${lowCat.rate}%）は${lowCatLosers.length ? lowCatLosers.map(n => `「${n}」`).join('や') + 'などが' : ''}他ジャンルとの直接対決で早々に姿を消す展開となりました。`;
+        if (lateTopCat && lateTopCat !== topCat.name) {
+          p2 += `興味深いのはトーナメント後半の変化で、序盤は「${topCat.name}」が勢いよく勝ち進んでいたものの、上位ラウンドに絞られた後半戦では「${lateTopCat}」が最も多くの白星を挙げており、本当に最後の最後に残したくなるジャンルの本音が見えています。`;
+        } else if (secondCat) {
+          p2 += `次点の「${secondCat.name}」（勝率${secondCat.rate}%）も後半まで粘り強く生き残っており、この2ジャンルがあなたの食卓の二本柱と言えます。`;
+        }
+        paragraphs.push(p2);
+      }
+
+      // P3: Flavor Direction & Subtle Taste Gap
+      let p3 = `味の方向性では「${topFlavor ? topFlavor.label : '王道系'}」（支持率${topFlavor ? topFlavor.affinity : 70}%）が1位、次いで「${secondFlavor ? secondFlavor.label : '定番系'}」（${secondFlavor ? secondFlavor.affinity : 60}%）が上位に入りました。`;
+      if (axes.rich - axes.light >= 15) {
+        p3 += `6軸のバランスでもこってり感（${axes.rich}）と満腹感（${axes.hearty}）があっさり感（${axes.light}）を大きく引き離しており、淡泊な満足感よりも、一口目の濃さや余韻の強さを重視して選んでいる様子がうかがえます。`;
+      } else if (axes.light - axes.rich >= 15) {
+        p3 += `6軸のバランスではあっさり・繊細さ（${axes.light}）がこってり感（${axes.rich}）を明確に上回っており、重たい味付けよりも素材の輪郭や食べ疲れしない軽やかさに惹かれる傾向が顕著です。`;
+      } else {
+        p3 += `こってり（${axes.rich}）とあっさり（${axes.light}）の数値がほぼ均衡しており、味の濃淡そのものよりも「その料理ならではの完成度」で勝敗を決めているのが特徴です。`;
+      }
+      if (lowFlavor && lowFlavor.affinity < 45) {
+        p3 += `対照的に「${lowFlavor.label}」は支持率${lowFlavor.affinity}%にとどまり、今回の対戦では優先度が一段下がる結果となりました。`;
+      }
+      paragraphs.push(p3);
+
+      // P4: Decision Speed + Specific Close Bouts / Meh + Regret Pick
+      let p4 = `選択スピードの面では平均${avgSec}秒（タイムアップ${timeoutCount}回）を記録しました。`;
+      if (instantNames.length > 0) {
+        p4 += `1.2秒以内の一瞬で即決された${instantNames.map(n => `「${n}」`).join('・')}などは、理屈抜きで身体が反応している“本能の推し”と言えます。`;
+      }
+      if (closeBouts.length > 0) {
+        const b = closeBouts[closeBouts.length - 1];
+        p4 += `逆に「BEST BOUT（僅差）」に選ばれた「${b.winner.name} vs ${b.loser.name}」のカードは、今回のトーナメントで最も価値観がぶつかり合った名勝負でした。`;
+      }
+      if (mehPairs.length > 0) {
+        const m = mehPairs[0];
+        p4 += `また「${m.winner.name} vs ${m.loser.name}」が泥仕合になった点からは、この系統同士の対決にはあまりテンションが上がらないという明確なラインが見て取れます。`;
+      }
+      if (bestEarlyLoser && bestEarlyLoserMatch) {
+        p4 += `ちなみに、全体の好み数値と非常に相性が良いにもかかわらず序盤で「${bestEarlyLoserMatch.winner.name}」に敗れた「${bestEarlyLoser.name}」は、組み合わせ次第ではもっと上位に食い込めていた隠れた有力候補です。`;
+      }
+      paragraphs.push(p4);
+
+      return paragraphs;
+    }
+
+    function renderResult(champion, skipConfetti = false, snapshotData = null) {
+      if (!skipConfetti) {
+        try { confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } }); } catch (e) {}
+      }
+
+      const data = snapshotData || {
+        champion,
+        runnerUp: state.runnerUp,
+        semifinalLosers: state.semifinalLosers,
+        blockReps: state.blockReps || [],
+        format: state.format,
+        size: state.size,
+        totalMatches: state.totalMatches,
+        timerEnabled: state.timerEnabled,
+        history: state.history
+      };
+
+      const analytics = computeAnalytics(data.history);
+      const { axes, axisLabels, catRanking, flavorRanking, closeBouts } = analytics;
+      const archetype = determineArchetype(axes, data.champion, catRanking, flavorRanking);
+      const reportParagraphs = buildLongReport(data.champion, data.runnerUp, analytics, archetype, data);
+      const hiddenGems = findHiddenGems(data.champion, data.runnerUp, axes, data.history);
+
+      document.getElementById('result-meta-badge').textContent =
+        `${data.format === 'block' ? 'BLOCK QUALIFIER → ALL-STAR' : 'MIXED'} ${data.size} / CHAMPION`;
+      document.getElementById('result-champ-name').textContent = data.champion.name;
+      document.getElementById('result-champ-desc').textContent = `${data.champion.catName} — ${data.champion.desc}`;
+      document.getElementById('result-archetype-code').textContent = archetype.code;
+      document.getElementById('result-archetype-title').textContent = archetype.title;
+      document.getElementById('result-archetype-desc').textContent = archetype.desc;
+
+      document.getElementById('result-long-report').innerHTML = reportParagraphs.map(p => `<p>${p}</p>`).join('');
+
+      document.getElementById('result-compatibility').innerHTML = `
+        <div class="p-4 rounded-xl border t-border t-sub">
+          <div class="text-[10px] font-display uppercase tracking-wider font-bold t-accent-text mb-1.5">BEST MATCH / 相性抜群</div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-1.5 py-0.5 rounded font-display text-[11px] font-bold t-accent-bg">${archetype.bestMatch.code}</span>
+            <span class="font-display font-bold text-sm sm:text-base">${archetype.bestMatch.type}</span>
+          </div>
+          <p class="text-xs t-muted leading-relaxed">${archetype.bestMatch.reason}</p>
+        </div>
+        <div class="p-4 rounded-xl border t-border t-sub">
+          <div class="text-[10px] font-display uppercase tracking-wider font-bold t-danger-text mb-1.5">CHALLENGING / 衝突注意</div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-1.5 py-0.5 rounded font-display text-[11px] font-bold t-danger-bg">${archetype.worstMatch.code}</span>
+            <span class="font-display font-bold text-sm sm:text-base">${archetype.worstMatch.type}</span>
+          </div>
+          <p class="text-xs t-muted leading-relaxed">${archetype.worstMatch.reason}</p>
+        </div>
+      `;
+
+
+
+      const speedEl = document.getElementById('result-speed-stats');
+      const fastStr = analytics.fastest ? `${(analytics.fastest.ms / 1000).toFixed(2)}秒（${analytics.fastest.h.winner.name}）` : '-';
+      const slowStr = analytics.slowest ? `${(analytics.slowest.ms / 1000).toFixed(2)}秒（${analytics.slowest.h.winner.name} vs ${analytics.slowest.h.loser.name}）` : '-';
+      speedEl.innerHTML = `
+        <div class="p-3.5 rounded-xl border t-border t-sub">
+          <div class="text-[11px] t-muted font-bold">平均選択タイム</div>
+          <div class="font-display text-2xl font-bold t-accent-text mt-0.5">${analytics.avgSec}s</div>
+          <div class="text-[11px] t-muted mt-0.5">3.5秒超タイムアップ：${analytics.timeoutCount}回</div>
+        </div>
+        <div class="p-3.5 rounded-xl border t-border t-sub">
+          <div class="text-[11px] t-muted font-bold">最速即決（本能の推し）</div>
+          <div class="font-bold text-sm mt-1">${fastStr}</div>
+        </div>
+        <div class="p-3.5 rounded-xl border t-border t-sub">
+          <div class="text-[11px] t-muted font-bold">最も悩んだ対戦</div>
+          <div class="font-bold text-sm mt-1">${slowStr}</div>
+        </div>
+      `;
+
+      document.getElementById('result-recommendations').innerHTML = hiddenGems.map(f => `
+        <div class="p-3.5 rounded-xl border t-border t-sub">
+          <div class="text-[10px] font-bold t-accent-text mb-0.5">${f.catName}</div>
+          <div class="font-bold text-sm mb-1">${f.name}</div>
+          <div class="text-xs t-muted leading-snug">${f.desc}</div>
+        </div>
+      `).join('');
+
+      const podium = [
+        { rank: '1ST', food: data.champion },
+        { rank: '2ND', food: data.runnerUp },
+        ...(data.semifinalLosers || []).slice(0, 2).map(f => ({ rank: 'TOP 4', food: f }))
+      ].filter(x => x.food);
+
+      document.getElementById('result-top4').innerHTML = podium.map((p, idx) => `
+        <div class="p-4 rounded-xl border ${idx === 0 ? 'border-2 t-sub' : 't-surface'}" style="${idx === 0 ? 'border-color: var(--accent);' : ''}">
+          <div class="font-display text-xs font-bold ${idx === 0 ? 't-accent-text' : 't-muted'} mb-1">${p.rank}</div>
+          <div class="font-bold text-sm sm:text-base">${p.food.name}</div>
+          <div class="text-xs t-muted mt-0.5">${p.food.catName}</div>
+        </div>
+      `).join('');
+
+      // Block reps
+      const blockWrap = document.getElementById('result-block-wrap');
+      if (data.format === 'block' && data.blockReps && data.blockReps.length > 0) {
+        blockWrap.classList.remove('hidden');
+        document.getElementById('result-block-reps').innerHTML = data.blockReps.map(r => `
+          <div class="p-3 rounded-xl border t-border t-sub">
+            <div class="text-[10px] font-bold t-muted mb-1">${r.catName}</div>
+            <div class="font-bold text-xs">1位: ${r.first.name}</div>
+            <div class="text-xs t-muted">2位: ${r.second.name}</div>
+          </div>
+        `).join('');
+      } else {
+        blockWrap.classList.add('hidden');
+      }
+
+      document.getElementById('flavor-dir-bars').innerHTML = flavorRanking.map((f, idx) => `
+        <div>
+          <div class="flex justify-between text-xs sm:text-sm mb-1">
+            <span class="font-bold ${idx === 0 ? 't-accent-text' : ''}">${idx + 1}. ${f.label}</span>
+            <span class="font-display font-bold t-muted">${f.affinity}%</span>
+          </div>
+          <div class="h-2.5 t-sub rounded-full overflow-hidden">
+            <div class="h-full rounded-full" style="width:${f.affinity}%; background-color: ${idx === 0 ? 'var(--accent)' : 'var(--ink)'};"></div>
+          </div>
+        </div>
+      `).join('');
+
+      const boutsEl = document.getElementById('result-best-bouts');
+      boutsEl.innerHTML = closeBouts.length === 0
+        ? '<p class="text-xs t-muted">「僅差」として記録された試合はありませんでした。</p>'
+        : closeBouts.map(b => `
+          <div class="flex items-center justify-between py-1.5 border-b t-border last:border-0">
+            <span><strong>${b.winner.name}</strong> vs ${b.loser.name}</span>
+            <span class="text-[10px] font-display font-bold t-danger-text">${b.roundLabel}</span>
+          </div>
+        `).join('');
+
+      const champWins = data.history.filter(h => h.winner.id === data.champion.id);
+      document.getElementById('result-path').innerHTML = champWins.map(h => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border t-border t-sub text-[11px]">
+          <span class="font-display font-bold t-accent-text">${h.roundLabel}</span>
+          <span>vs ${h.loser.name}</span>
+        </span>
+      `).join('');
+
+      // Charts
+      const cssVars = getComputedStyle(document.documentElement);
+      const inkCol = cssVars.getPropertyValue('--ink').trim();
+      const accentCol = cssVars.getPropertyValue('--accent').trim();
+      const mutedCol = cssVars.getPropertyValue('--muted').trim();
+
+      if (radarChartInstance) radarChartInstance.destroy();
+      radarChartInstance = new Chart(document.getElementById('radar-chart').getContext('2d'), {
+        type: 'radar',
+        data: {
+          labels: Object.values(axisLabels),
+          datasets: [{
+            label: 'あなたの傾向',
+            data: Object.keys(axisLabels).map(k => axes[k]),
+            backgroundColor: 'rgba(31, 110, 74, 0.2)',
+            borderColor: accentCol,
+            borderWidth: 2.5,
+            pointBackgroundColor: inkCol,
+            pointRadius: 3.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 100,
+              ticks: { stepSize: 25, backdropColor: 'transparent', color: mutedCol, font: { size: 10 } },
+              grid: { color: 'rgba(128,128,128,0.2)' },
+              angleLines: { color: 'rgba(128,128,128,0.2)' },
+              pointLabels: { font: { size: 11, weight: 'bold' }, color: inkCol }
+            }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      if (barChartInstance) barChartInstance.destroy();
+      barChartInstance = new Chart(document.getElementById('bar-chart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: catRanking.map(c => c.name),
+          datasets: [{
+            label: '勝率 (%)',
+            data: catRanking.map(c => c.rate),
+            backgroundColor: catRanking.map((_, i) => i === 0 ? accentCol : mutedCol),
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { min: 0, max: 100, ticks: { color: mutedCol, callback: v => v + '%' }, grid: { color: 'rgba(128,128,128,0.15)' } },
+            y: { ticks: { font: { size: 11, weight: 'bold' }, color: inkCol }, grid: { display: false } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      window._shareText = `【FOOD TOURNAMENT 256 診断結果】\n1位：${data.champion.name}\n2位：${data.runnerUp ? data.runnerUp.name : '-'}\nタイプ：[${archetype.code}] ${archetype.title}\n好きな味の方向性：1位 ${flavorRanking[0]?.label || '-'} / 2位 ${flavorRanking[1]?.label || '-'}`;
+    }
+
+    // =========================================================
+    // 7. HISTORY MANAGEMENT
+    // =========================================================
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      } catch (e) { return []; }
+    }
+
+    function saveHistoryEntry(champion) {
+      try {
+        const list = loadHistory();
+        const analytics = computeAnalytics(state.history);
+        const archetype = determineArchetype(analytics.axes, champion, analytics.catRanking, analytics.flavorRanking);
+        // Strip heavy undo snapshots before saving history
+        const cleanHistory = state.history.map(({ winner, loser, roundLabel, outcome, isTimeout, reactionMs }) => ({
+          winner, loser, roundLabel, outcome, isTimeout, reactionMs
+        }));
+        const entry = {
+          id: Date.now(),
+          dateStr: new Date().toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+          champion,
+          runnerUp: state.runnerUp,
+          semifinalLosers: state.semifinalLosers,
+          blockReps: state.blockReps || [],
+          format: state.format,
+          size: state.size,
+          totalMatches: state.totalMatches,
+          timerEnabled: state.timerEnabled,
+          archetypeTitle: `[${archetype.code}] ${archetype.title}`,
+          history: cleanHistory
+        };
+        list.unshift(entry);
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 20)));
+        renderHistoryList();
+      } catch (e) {}
+    }
+
+    function renderHistoryList() {
+      const list = loadHistory();
+            const el = document.getElementById('history-list');
+      if (list.length === 0) {
+        el.innerHTML = '<p class="text-xs t-muted py-2">まだ完了した診断履歴はありません。</p>';
+        return;
+      }
+      el.innerHTML = list.map(item => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl border t-border t-sub">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 text-[10px] t-muted font-display">
+              <span>${item.dateStr}</span>
+              <span>•</span>
+              <span>${item.format === 'block' ? 'BLOCK' : 'MIXED'} ${item.size}</span>
+            </div>
+            <div class="font-bold text-sm truncate">${item.champion.name} <span class="text-xs font-normal t-muted">（${item.archetypeTitle}）</span></div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button data-hid="${item.id}" class="view-hist-btn px-3.5 py-2 rounded-lg t-accent-bg text-xs font-bold">見る</button>
+            <button data-hid="${item.id}" class="del-hist-btn px-2.5 py-2 rounded-lg border t-border text-xs t-muted hover:opacity-75">削除</button>
+          </div>
+        </div>
+      `).join('');
+
+      el.querySelectorAll('.view-hist-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = loadHistory().find(x => x.id === Number(btn.dataset.hid));
+          if (item) {
+            renderResult(item.champion, true, item);
+            switchView('result');
+          }
+        });
+      });
+
+      el.querySelectorAll('.del-hist-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const filtered = loadHistory().filter(x => x.id !== Number(btn.dataset.hid));
+          try { localStorage.setItem(HISTORY_KEY, JSON.stringify(filtered)); } catch (e) {}
+          renderHistoryList();
+          showToast('履歴を削除しました');
+        });
+      });
+    }
+
+    function computeTop20Ranking() {
+      const historyList = loadHistory();
+      const map = new Map();
+      const getOrCreate = (food) => {
+        if (!map.has(food.id)) {
+          map.set(food.id, {
+            id: food.id,
+            name: food.name,
+            catName: food.catName,
+            wins: 0,
+            losses: 0,
+            closeWins: 0,
+            champs: 0,
+            runnerUps: 0,
+            score: 0
+          });
+        }
+        return map.get(food.id);
+      };
+
+      historyList.forEach(entry => {
+        if (entry.champion) {
+          const c = getOrCreate(entry.champion);
+          c.champs += 1;
+          c.score += 8;
+        }
+        if (entry.runnerUp) {
+          const r = getOrCreate(entry.runnerUp);
+          r.runnerUps += 1;
+          r.score += 3;
+        }
+        (entry.history || []).forEach(h => {
+          if (h.winner) {
+            const w = getOrCreate(h.winner);
+            if (h.outcome !== 'meh') {
+              w.wins += 1;
+              w.score += 1 + (h.outcome === 'close' ? 0.5 : 0);
+              if (h.outcome === 'close') w.closeWins += 1;
+            }
+          }
+          if (h.loser) {
+            const l = getOrCreate(h.loser);
+            l.losses += 1;
+          }
+        });
+      });
+
+      const rows = [...map.values()].map(item => {
+        const total = item.wins + item.losses;
+        const winRate = total > 0 ? Math.round((item.wins / total) * 100) : 0;
+        return { ...item, total, winRate };
+      });
+
+      rows.sort((a, b) =>
+        b.score - a.score ||
+        b.champs - a.champs ||
+        b.winRate - a.winRate ||
+        b.wins - a.wins
+      );
+
+      return { runCount: historyList.length, top20: rows.slice(0, 20) };
+    }
+
+    function renderRankingView() {
+      const { runCount, top20 } = computeTop20Ranking();
+      const summaryEl = document.getElementById('ranking-summary');
+      const listEl = document.getElementById('ranking-list');
+
+      if (runCount === 0 || top20.length === 0) {
+        summaryEl.textContent = 'まだ完了したトーナメント履歴がありません';
+        listEl.innerHTML = '<div class="py-8 text-center text-sm t-muted">トーナメントを1回以上完了すると、あなただけの好きな食べ物TOP 20が集計されます。</div>';
+        window._rankingShareText = '';
+        return;
+      }
+
+      summaryEl.textContent = `完了トーナメント ${runCount}回分の通算データから集計`;
+      listEl.innerHTML = top20.map((item, idx) => {
+        const rank = idx + 1;
+        const isTop3 = rank <= 3;
+        const rankClass = isTop3 ? 't-accent-bg' : 't-surface border t-border';
+        const scoreStr = Number.isInteger(item.score) ? `${item.score}` : item.score.toFixed(1);
+        return `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl border t-border t-sub">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-8 h-8 rounded-lg font-display font-bold text-sm flex items-center justify-center shrink-0 ${rankClass}">${rank}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold text-sm truncate">${item.name}</span>
+                  ${item.champs > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded t-accent-bg shrink-0">優勝 ${item.champs}回</span>` : ''}
+                </div>
+                <div class="text-[11px] t-muted">${item.catName}・${item.wins}勝${item.losses}敗（勝率${item.winRate}%）</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-display font-bold text-base t-accent-text leading-none">${scoreStr}</div>
+              <div class="text-[9px] font-display t-muted uppercase tracking-wider mt-0.5">pt</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      window._rankingShareText = `【FOOD TOURNAMENT 256 好きな食べ物TOP 20】\n` +
+        top20.map((item, i) => `${i + 1}位 ${item.name}（${Number.isInteger(item.score) ? item.score : item.score.toFixed(1)}pt / 勝率${item.winRate}%）`).join('\n');
+    }
+
+    // =========================================================
+    // 8. INDEX & SEED MODAL
+    // =========================================================
+    let selectedCatalogCat = null;
+    function updateCategoryPillStyles() {
+      document.querySelectorAll('.cat-pill-btn').forEach(btn => {
+        const active = selectedCatalogCat === btn.dataset.catId;
+        btn.style.borderColor = active ? 'var(--accent)' : '';
+        btn.classList.toggle('border-2', active);
+        btn.classList.toggle('border', !active);
+      });
+    }
+
+    function renderInlineCatalog() {
+      const q = document.getElementById('catalog-search').value.trim().toLowerCase();
+      const filtered = FOODS.filter(f => {
+        const matchCat = !selectedCatalogCat || f.catId === selectedCatalogCat;
+        const matchQ = !q || f.name.toLowerCase().includes(q) || f.desc.toLowerCase().includes(q) || f.catName.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      document.getElementById('catalog-grid').innerHTML = filtered.map(f => `
+        <div class="p-2.5 rounded-lg border t-border t-sub">
+          <div class="flex items-center justify-between text-[10px] t-muted mb-0.5">
+            <span>${f.catName}</span>
+            <span class="font-display">#${f.id}</span>
+          </div>
+          <div class="font-bold text-xs">${f.name}</div>
+          <div class="text-[11px] t-muted mt-0.5">${f.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderSeedModalList() {
+      const q = document.getElementById('seed-search').value.trim().toLowerCase();
+      const filtered = FOODS.filter(f => !q || f.name.toLowerCase().includes(q));
+      const listEl = document.getElementById('seed-list');
+      listEl.innerHTML = filtered.map(f => {
+        const isSel = selectedSeeds.includes(f.id);
+        return `
+          <button data-id="${f.id}" class="seed-item-btn text-left p-2.5 rounded-lg border text-xs transition-colors ${isSel ? 't-accent-bg font-bold' : 't-border t-sub'}" style="${isSel ? 'border-color: var(--accent);' : ''}">
+            <div class="truncate">${f.name}</div>
+            <div class="text-[10px] opacity-75 truncate">${f.catName}</div>
+          </button>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.seed-item-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.id);
+          if (selectedSeeds.includes(id)) selectedSeeds = selectedSeeds.filter(x => x !== id);
+          else {
+            if (selectedSeeds.length >= 4) { showToast('シード枠は最大4つまでです'); return; }
+            selectedSeeds.push(id);
+          }
+          renderSeedModalList();
+          renderSeedsPreview();
+        });
+      });
+    }
+
+    function renderSeedsPreview() {
+      document.getElementById('seed-count').textContent = selectedSeeds.length;
+      document.getElementById('selected-seeds-preview').innerHTML = selectedSeeds.map(id => {
+        const f = FOODS.find(x => x.id === id);
+        return `<span class="px-3 py-1 rounded-full t-accent-bg text-xs font-bold">${f.name}</span>`;
+      }).join('');
+    }
+
+    // =========================================================
+    // 9. INIT
+    // =========================================================
+    function init() {
+      // Load saved theme
+      let savedTheme = 'white';
+      try { savedTheme = localStorage.getItem(THEME_KEY) || 'white'; } catch (e) {}
+      applyTheme(savedTheme);
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        const order = ['green', 'dark', 'white'];
+        const next = order[(order.indexOf(currentTheme) + 1) % order.length];
+        applyTheme(next);
+      });
+
+      document.getElementById('start-category-pills').innerHTML = CATEGORIES.map(c => {
+        const count = FOODS.filter(f => f.catId === c.id).length;
+        return `
+          <button type="button" data-cat-id="${c.id}" class="cat-pill-btn flex items-center justify-between px-3 py-2.5 rounded-lg t-sub border t-border text-left hover:opacity-85 transition-all">
+            <span class="font-bold">${c.name}</span>
+            <span class="font-display t-muted">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.cat-pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cid = btn.dataset.catId;
+          const wrap = document.getElementById('inline-catalog-wrap');
+          if (selectedCatalogCat === cid && !wrap.classList.contains('hidden')) {
+            selectedCatalogCat = null;
+            wrap.classList.add('hidden');
+          } else {
+            selectedCatalogCat = cid;
+            wrap.classList.remove('hidden');
+            renderInlineCatalog();
+          }
+          updateCategoryPillStyles();
+        });
+      });
+
+      const renderArchetypeIndex = () => {
+        document.getElementById('start-archetype-index').innerHTML = ARCHETYPES.map(a => `
+          <div class="p-3 rounded-xl border t-border t-sub">
+            <div class="flex items-center gap-1.5 min-w-0 mb-1">
+              <span class="px-1.5 py-0.5 rounded font-display text-[11px] font-bold t-accent-bg shrink-0">${a.code}</span>
+              <span class="font-display font-bold text-xs truncate">${a.title}</span>
+            </div>
+            <div class="text-[11px] t-muted leading-snug">${a.short}</div>
+          </div>
+        `).join('');
+      };
+      renderArchetypeIndex();
+
+      document.getElementById('toggle-archetype-index-btn').addEventListener('click', (e) => {
+        const wrap = document.getElementById('start-archetype-wrap');
+        const isHidden = wrap.classList.toggle('hidden');
+        if (!isHidden) renderArchetypeIndex();
+        e.currentTarget.textContent = isHidden ? '表示' : '閉じる';
+      });
+
+      try { renderHistoryList(); } catch (e) {}
+
+      const saved = loadSavedState();
+      if (saved) {
+        document.getElementById('resume-banner').classList.remove('hidden');
+        document.getElementById('resume-info').textContent = `${saved.size}品目・${saved.completedMatches} / ${saved.totalMatches} 試合完了`;
+      }
+
+      document.getElementById('resume-btn').addEventListener('click', () => {
+        const s = loadSavedState();
+        if (s) {
+          state = s;
+          renderArena();
+          switchView('arena');
+          startCountdown();
+        }
+      });
+
+      document.getElementById('discard-save-btn').addEventListener('click', () => {
+        clearSavedState();
+        document.getElementById('resume-banner').classList.add('hidden');
+        showToast('保存データを破棄しました');
+      });
+
+      // Format cards
+      document.querySelectorAll('.format-card').forEach(card => {
+        card.addEventListener('click', () => {
+          selectedFormat = card.dataset.format;
+          document.querySelectorAll('.format-card').forEach(c => {
+            const active = c.dataset.format === selectedFormat;
+            c.className = active
+              ? 'format-card text-left p-4 rounded-xl border-2 t-sub transition-all'
+              : 'format-card text-left p-4 rounded-xl border t-border transition-all';
+            c.style.borderColor = active ? 'var(--accent)' : '';
+          });
+        });
+      });
+
+      // Mode cards
+      document.querySelectorAll('.mode-card').forEach(card => {
+        card.addEventListener('click', () => {
+          selectedSize = Number(card.dataset.size);
+          document.querySelectorAll('.mode-card').forEach(c => {
+            const active = Number(c.dataset.size) === selectedSize;
+            c.className = active
+              ? 'mode-card text-left p-4 rounded-xl border-2 t-sub transition-all'
+              : 'mode-card text-left p-4 rounded-xl border t-border transition-all';
+            c.style.borderColor = active ? 'var(--accent)' : '';
+          });
+        });
+      });
+
+      // Timer toggle
+      const timerBtn = document.getElementById('timer-toggle-btn');
+      timerBtn.addEventListener('click', () => {
+        timerEnabled = !timerEnabled;
+        timerBtn.textContent = timerEnabled ? 'ON' : 'OFF';
+        timerBtn.className = timerEnabled
+          ? 'px-4 py-2 rounded-lg t-accent-bg font-display font-bold text-xs tracking-wider transition-colors'
+          : 'px-4 py-2 rounded-lg border t-border t-surface font-display font-bold text-xs tracking-wider transition-colors';
+      });
+
+      document.getElementById('start-tournament-btn').addEventListener('click', () => {
+        startNewTournament(selectedSize, selectedFormat, timerEnabled, selectedSeeds);
+      });
+      document.getElementById('nav-home-btn').addEventListener('click', () => switchView('start'));
+
+      document.getElementById('toggle-index-btn').addEventListener('click', () => {
+        const wrap = document.getElementById('inline-catalog-wrap');
+        if (!wrap.classList.contains('hidden') && selectedCatalogCat !== null) {
+          selectedCatalogCat = null;
+          updateCategoryPillStyles();
+          renderInlineCatalog();
+          return;
+        }
+        selectedCatalogCat = null;
+        updateCategoryPillStyles();
+        wrap.classList.toggle('hidden');
+        if (!wrap.classList.contains('hidden')) renderInlineCatalog();
+      });
+      document.getElementById('catalog-search').addEventListener('input', renderInlineCatalog);
+
+      document.getElementById('round-overlay').addEventListener('click', () => {
+        clearTimeout(overlayTimer);
+        const ol = document.getElementById('round-overlay');
+        if (ol._onDone) ol._onDone();
+      });
+
+      // Arena actions
+      document.getElementById('choice-left').addEventListener('click', () => recordChoice('left', 'normal', isTimedOut));
+      document.getElementById('choice-right').addEventListener('click', () => recordChoice('right', 'normal', isTimedOut));
+      document.getElementById('close-left-btn').addEventListener('click', () => recordChoice('left', 'close', isTimedOut));
+      document.getElementById('close-right-btn').addEventListener('click', () => recordChoice('right', 'close', isTimedOut));
+      document.getElementById('meh-left-btn').addEventListener('click', () => recordChoice('left', 'meh', isTimedOut));
+      document.getElementById('meh-right-btn').addEventListener('click', () => recordChoice('right', 'meh', isTimedOut));
+      document.getElementById('undo-btn').addEventListener('click', undoLastMatch);
+      document.getElementById('quit-btn').addEventListener('click', () => {
+        stopCountdown();
+        const s = loadSavedState();
+        if (s) {
+          document.getElementById('resume-banner').classList.remove('hidden');
+          document.getElementById('resume-info').textContent = `${s.size}品目・${s.completedMatches} / ${s.totalMatches} 試合完了`;
+        }
+        switchView('start');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (views.arena.classList.contains('hidden')) return;
+        if (!document.getElementById('round-overlay').classList.contains('hidden')) return;
+                if (e.key === 'ArrowLeft' || e.key === '1') recordChoice('left', 'normal');
+        else if (e.key === 'ArrowRight' || e.key === '2') recordChoice('right', 'normal');
+      });
+
+      const openRanking = () => {
+        renderRankingView();
+        switchView('ranking');
+      };
+      document.getElementById('open-ranking-home-btn').addEventListener('click', openRanking);
+      document.getElementById('open-ranking-result-btn').addEventListener('click', openRanking);
+      document.getElementById('ranking-back-btn').addEventListener('click', () => switchView('start'));
+      document.getElementById('copy-ranking-btn').addEventListener('click', async () => {
+        const text = window._rankingShareText || '';
+        if (!text) { showToast('コピーできるランキングがありません'); return; }
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('TOP 20ランキングをコピーしました');
+        } catch (err) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('TOP 20ランキングをコピーしました');
+        }
+      });
+
+      document.getElementById('retry-btn').addEventListener('click', () => {
+        state = null;
+        switchView('start');
+      });
+
+      document.getElementById('copy-result-btn').addEventListener('click', async () => {
+        const text = window._shareText || '';
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('診断結果をコピーしました');
+        } catch (err) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('診断結果をコピーしました');
+        }
+      });
+
+      // Seed modal
+      const seedModal = document.getElementById('seed-modal');
+      document.getElementById('open-seed-modal-btn').addEventListener('click', () => {
+        seedModal.classList.remove('hidden');
+        renderSeedModalList();
+      });
+      document.getElementById('close-seed-modal-btn').addEventListener('click', () => seedModal.classList.add('hidden'));
+      document.getElementById('confirm-seeds-btn').addEventListener('click', () => seedModal.classList.add('hidden'));
+      document.getElementById('clear-seeds-btn').addEventListener('click', () => {
+        selectedSeeds = [];
+        renderSeedModalList();
+        renderSeedsPreview();
+      });
+      document.getElementById('seed-search').addEventListener('input', renderSeedModalList);
+    }
+
+    init();
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

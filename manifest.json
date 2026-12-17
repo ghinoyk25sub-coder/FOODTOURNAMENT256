@@ -1,0 +1,25 @@
+{
+  "name": "FOOD TOURNAMENT 256",
+  "short_name": "FOOD 256",
+  "description": "256品目の2択バトルで一番好きな食べ物と味覚タイプを診断",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFBF5",
+  "theme_color": "#F97316",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
